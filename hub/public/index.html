@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Nunito:wght@400;600;800&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/style.css" />
@@ -32,220 +32,252 @@
         <p class="tagline">Multiplayer games for friends, in the browser.<br />No accounts — just share a code.</p>
       </header>
 
-      <ul class="games">
-        <li>
-          <div class="game live">
-            <img src="/icons/crater-club.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/crater-club/">Crater Club</a></h2>
-              <p>Turn-based artillery on destructible terrain, after <em>Scorched Earth</em>.</p>
+      <section class="tier tier-studio" aria-labelledby="tier-studio">
+        <header class="tier-head">
+          <h2 id="tier-studio">Studio</h2>
+          <p>Bigger games, with smooth art and real physics.</p>
+        </header>
+        <ul class="studio-games">
+          <li>
+            <div class="studio-card">
+              <img class="studio-pic" src="/studio/bump-start.jpg" alt="" width="1600" height="900" />
+              <div class="studio-body">
+                <p class="studio-kind">Physics stunt racing</p>
+                <h2><a class="game-link" href="/bump-start/">Bump Start</a></h2>
+                <p class="studio-blurb">
+                  A physics stunt-driving race where everyone drives the same stages at once. Feather the throttle over the
+                  hills, fly off the ramps, land on your wheels and beat your friends to the flag.
+                </p>
+                <div class="actions">
+                  <span class="tag tag-play">Play ▶</span>
+                  <a class="tag tag-solo" href="/bump-start/solo" aria-label="Play Bump Start solo">Solo ▶</a>
+                </div>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="tier tier-arcade" aria-labelledby="tier-arcade">
+        <header class="tier-head">
+          <h2 id="tier-arcade">Arcade</h2>
+          <p>Quick pixel games for a few minutes at a time.</p>
+        </header>
+        <ul class="games">
+          <li>
+            <div class="game live">
+              <img src="/icons/crater-club.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/crater-club/">Crater Club</a></h2>
+                <p>Turn-based artillery on destructible terrain, after <em>Scorched Earth</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/light-cycles.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/light-cycles/">Light Cycles</a></h2>
-              <p>Ride the grid and leave a wall of light behind you. Last rider standing wins.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/light-cycles.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/light-cycles/">Light Cycles</a></h2>
+                <p>Ride the grid and leave a wall of light behind you. Last rider standing wins.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/boom-room.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/boom-room/">Boom Room</a></h2>
+                <p>Real-time bombing in a walled arena, after <em>Bomberman</em>'s battle mode.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/boom-room.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/boom-room/">Boom Room</a></h2>
-              <p>Real-time bombing in a walled arena, after <em>Bomberman</em>'s battle mode.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/ricochet-alley.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/ricochet-alley/">Ricochet Alley</a></h2>
+                <p>Tank battles in a maze, where every bullet bounces off the walls.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/turf-war.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/turf-war/">Turf War</a></h2>
+                <p>Draw loops to claim the board, and cut off anyone caught outside their land.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/turf-war/solo" aria-label="Play Turf War solo">Solo ▶</a>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/ricochet-alley.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/ricochet-alley/">Ricochet Alley</a></h2>
-              <p>Tank battles in a maze, where every bullet bounces off the walls.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/pill-panic.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/pill-panic/">Pill Panic</a></h2>
+                <p>Race to wipe out the germs in your bottle and bury your rivals in junk, after <em>Dr. Mario</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/pill-panic/solo" aria-label="Play Pill Panic solo">Solo ▶</a>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/stack-attack.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/stack-attack/">Stack Attack</a></h2>
+                <p>Falling-block battles: every line you clear lands on someone else, after <em>Tetris</em>'s battle modes.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/stack-attack/solo" aria-label="Play Stack Attack solo">Solo ▶</a>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/turf-war.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/turf-war/">Turf War</a></h2>
-              <p>Draw loops to claim the board, and cut off anyone caught outside their land.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/double-trouble.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/double-trouble/">Double Trouble</a></h2>
+                <p>Head-to-head <em>2048</em>: every merge charges up rocks to drop on everyone else's board.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/double-trouble/solo" aria-label="Play Double Trouble solo">Solo ▶</a>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/turf-war/solo" aria-label="Play Turf War solo">Solo ▶</a>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/dice-dominion.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/dice-dominion/">Dice Dominion</a></h2>
+                <p>Roll your stacks against your neighbours' and take the whole map, after <em>Dice Wars</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/pill-panic.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/pill-panic/">Pill Panic</a></h2>
-              <p>Race to wipe out the germs in your bottle and bury your rivals in junk, after <em>Dr. Mario</em>.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/corner-shop.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/corner-shop/">Corner Shop</a></h2>
+                <p>Fit your pieces onto a shared board, touching your own only at the corners, after <em>Blokus</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/corner-shop/solo" aria-label="Play Corner Shop solo">Solo ▶</a>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/pill-panic/solo" aria-label="Play Pill Panic solo">Solo ▶</a>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/box-office.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/box-office/">Box Office</a></h2>
+                <p>Draw lines between dots and close boxes to claim them, after <em>Dots and Boxes</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/stack-attack.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/stack-attack/">Stack Attack</a></h2>
-              <p>Falling-block battles: every line you clear lands on someone else, after <em>Tetris</em>'s battle modes.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/liars-dice.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/liars-dice/">Liar's Dice</a></h2>
+                <p>Bid on the dice under everyone's cups, and call out the bluffers, after <em>Perudo</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/stack-attack/solo" aria-label="Play Stack Attack solo">Solo ▶</a>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/pocket-wars.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/pocket-wars/">Pocket Wars</a></h2>
+                <p>Build an army, take the cities and capture the enemy HQ in turn-based tactics, after <em>Advance Wars</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/double-trouble.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/double-trouble/">Double Trouble</a></h2>
-              <p>Head-to-head <em>2048</em>: every merge charges up rocks to drop on everyone else's board.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/base-jump.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/base-jump/">Base Jump</a></h2>
+                <p>Send tanks down the roads and helicopters over them to take every base in real time, after <em>Modern Conflict</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/double-trouble/solo" aria-label="Play Double Trouble solo">Solo ▶</a>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/dust-up.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/dust-up/">Dust Up</a></h2>
+                <p>Race your friends over jumps, gaps and whoops on dirt bikes, after <em>Dirt Bike</em> on the Mac.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/dust-up/solo" aria-label="Play Dust Up solo">Solo ▶</a>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/dice-dominion.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/dice-dominion/">Dice Dominion</a></h2>
-              <p>Roll your stacks against your neighbours' and take the whole map, after <em>Dice Wars</em>.</p>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/shove-off.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/shove-off/">Shove Off</a></h2>
+                <p>Outnumber your rival's marbles in a line and push six of them off the board, after <em>Abalone</em>.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/shove-off/solo" aria-label="Play Shove Off solo">Solo ▶</a>
+              </div>
             </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
+          </li>
+          <li>
+            <div class="game live">
+              <img src="/icons/flip-side.svg" alt="" width="56" height="56" />
+              <div class="game-body">
+                <h2><a class="game-link" href="/flip-side/">Flip Side</a></h2>
+                <p>Pinball against your friends: everyone plays the same table, and big shots send trouble to rivals.</p>
+              </div>
+              <div class="actions">
+                <span class="tag tag-play">Play ▶</span>
+                <a class="tag tag-solo" href="/flip-side/solo" aria-label="Play Flip Side solo">Solo ▶</a>
+              </div>
             </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/corner-shop.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/corner-shop/">Corner Shop</a></h2>
-              <p>Fit your pieces onto a shared board, touching your own only at the corners, after <em>Blokus</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/corner-shop/solo" aria-label="Play Corner Shop solo">Solo ▶</a>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/box-office.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/box-office/">Box Office</a></h2>
-              <p>Draw lines between dots and close boxes to claim them, after <em>Dots and Boxes</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/liars-dice.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/liars-dice/">Liar's Dice</a></h2>
-              <p>Bid on the dice under everyone's cups, and call out the bluffers, after <em>Perudo</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/pocket-wars.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/pocket-wars/">Pocket Wars</a></h2>
-              <p>Build an army, take the cities and capture the enemy HQ in turn-based tactics, after <em>Advance Wars</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/base-jump.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/base-jump/">Base Jump</a></h2>
-              <p>Send tanks down the roads and helicopters over them to take every base in real time, after <em>Modern Conflict</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/dust-up.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/dust-up/">Dust Up</a></h2>
-              <p>Race your friends over jumps, gaps and whoops on dirt bikes, after <em>Dirt Bike</em> on the Mac.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/dust-up/solo" aria-label="Play Dust Up solo">Solo ▶</a>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/shove-off.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/shove-off/">Shove Off</a></h2>
-              <p>Outnumber your rival's marbles in a line and push six of them off the board, after <em>Abalone</em>.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/shove-off/solo" aria-label="Play Shove Off solo">Solo ▶</a>
-            </div>
-          </div>
-        </li>
-        <li>
-          <div class="game live">
-            <img src="/icons/flip-side.svg" alt="" width="56" height="56" />
-            <div class="game-body">
-              <h2><a class="game-link" href="/flip-side/">Flip Side</a></h2>
-              <p>Pinball against your friends: everyone plays the same table, and big shots send trouble to rivals.</p>
-            </div>
-            <div class="actions">
-              <span class="tag tag-play">Play ▶</span>
-              <a class="tag tag-solo" href="/flip-side/solo" aria-label="Play Flip Side solo">Solo ▶</a>
-            </div>
-          </div>
-        </li>
-      </ul>
+          </li>
+        </ul>
+      </section>
 
       <footer class="hub-foot">
         <p>Up to 8 players a game. Create one, send the link, and you're playing.</p>

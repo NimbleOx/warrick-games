@@ -1,0 +1,355 @@
+/*
+ * The Studio theme: the kit's base styles (style.css) restyled for Studio games, the tier of
+ * bigger games with smooth art. Same home card, lobby, chat, modals, results table and toasts,
+ * the same custom properties (`--accent` and friends), but no pixel font and no pixelated
+ * images: a rounded sans (Nunito), its own type scale, softer surfaces and rounder corners.
+ *
+ * A Studio game's stylesheet starts with `@import "@warrick/kit/style-studio.css";` in place of
+ * `@import "@warrick/kit/style.css";` (this file imports the base one), sets its colours in :root
+ * as usual, and loads Nunito in its index.html, in place of Press Start 2P:
+ *
+ *   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+ *
+ * `--display` (headings, the logo, the codes, buttons) and `--body` (everything else) both default
+ * to Nunito. `--pixel` and `--mono` point at them too, so nothing falls back to the pixel font.
+ */
+
+@import "./style.css";
+
+:root {
+  --display: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pixel: var(--display);
+  --mono: var(--body);
+  /* Softer surfaces than the arcade's; a game may retint them as with the base theme. */
+  --bg: #0c1020;
+  --panel: #151a2e;
+  --panel-2: #1d2340;
+  --line: #262d4d;
+  --line-2: #363f6b;
+  --field: #0f1326;
+  --btn-hover: #252c4f;
+  --card: rgb(14 18 36 / 0.78);
+  --scrim: rgb(6 8 18 / 0.66);
+  --radius: 10px;
+  --radius-lg: 18px;
+  --shadow: 0 12px 36px rgb(0 0 0 / 0.38);
+  /* The type scale: small print, body, a panel heading, a screen title, the logo. */
+  --fs-sm: 13px;
+  --fs-md: 16px;
+  --fs-h: 15px;
+  --fs-title: 26px;
+  --fs-logo: clamp(36px, 10vw, 54px);
+}
+
+html,
+body {
+  font-family: var(--body);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.label {
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.hint,
+.error,
+.rules {
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------ buttons and fields */
+
+.btn {
+  padding: 10px 16px;
+  border-width: 1px;
+  border-radius: 999px;
+  font-weight: 700;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hi);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.btn-big {
+  padding: 14px 18px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.btn-small {
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.btn-ghost {
+  border-color: transparent;
+}
+
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline-offset: 3px;
+}
+
+input:not([type]),
+input[type="text"],
+select {
+  padding: 11px 14px;
+  border-width: 1px;
+  border-radius: var(--radius);
+  transition: border-color 0.15s;
+}
+
+input:not([type]):focus,
+input[type="text"]:focus,
+select:focus {
+  border-color: var(--line-2);
+}
+
+/* ------------------------------------------------------------ home */
+
+/* A game's attract canvas is smooth art: scale it smoothly. */
+.attract {
+  image-rendering: auto;
+}
+
+.home-card {
+  width: min(420px, 100%);
+  padding: 32px 28px 20px;
+  border-width: 1px;
+  border-color: rgb(255 255 255 / 0.1);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.45);
+}
+
+.logo {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: var(--fs-logo);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 3px 0 var(--logo-shade),
+    0 12px 30px color-mix(in srgb, var(--logo-deep) 80%, transparent),
+    0 0 28px var(--logo-glow);
+}
+
+.tagline {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.divider {
+  font-size: var(--fs-sm);
+}
+
+.code-input {
+  font-family: var(--display) !important;
+  font-size: 18px !important;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+}
+
+.invite-code {
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.home-foot {
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------ shared chrome */
+
+.topbar {
+  padding: 12px 18px;
+  border-bottom-width: 1px;
+  background: color-mix(in srgb, var(--field) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.brand .muted {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.conn {
+  font-size: var(--fs-sm);
+}
+
+.conn[data-status="connecting"]::before {
+  animation: studio-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes studio-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.panel {
+  padding: 18px;
+  border-width: 1px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.panel h2,
+.modal h2 {
+  font-family: var(--display);
+  font-size: var(--fs-h);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------ lobby */
+
+.lobby {
+  gap: 18px;
+  padding: 20px;
+}
+
+.big-code {
+  font-family: var(--display);
+  font-size: clamp(44px, 12vw, 72px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  text-shadow: 0 4px 0 var(--code-shade);
+}
+
+.lobby-players li {
+  border-radius: var(--radius);
+}
+
+.chip {
+  border-radius: 50%;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.log {
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------ modals */
+
+.modal-back {
+  backdrop-filter: blur(8px);
+}
+
+.modal {
+  padding: 24px;
+  border-width: 1px;
+  border-radius: 22px;
+}
+
+.modal-head h2 {
+  font-size: 20px;
+  letter-spacing: 0;
+}
+
+.results-title {
+  font-size: var(--fs-title) !important;
+  letter-spacing: -0.01em !important;
+  text-shadow: 0 3px 0 var(--code-shade);
+}
+
+.standings {
+  font-size: 15px;
+}
+
+.standings th {
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.standings td {
+  padding: 10px 8px;
+}
+
+/* ------------------------------------------------------------ toast */
+
+.toast {
+  padding: 11px 18px;
+  border-width: 1px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+/* ------------------------------------------------------------ responsive and motion */
+
+@media (max-width: 760px) {
+  .lobby {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  input,
+  select {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+
+  .conn[data-status="connecting"]::before {
+    animation: none;
+    opacity: 0.6;
+  }
+}

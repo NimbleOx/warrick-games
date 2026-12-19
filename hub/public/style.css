@@ -11,6 +11,8 @@
   --accent-2: #ffd23f;
   --pixel: "Press Start 2P", ui-monospace, monospace;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Studio's smooth face (the kit's style-studio.css uses the same one). */
+  --studio: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 4px;
   color-scheme: dark;
 }
@@ -78,6 +80,184 @@ a:focus-visible {
   color: var(--muted);
   margin: 0;
   font-size: 14px;
+}
+
+/* ------------------------------------------------------------ tiers */
+
+.tier {
+  width: min(940px, 100%);
+}
+
+.tier + .tier {
+  margin-top: 52px;
+}
+
+.tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tier-head h2 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.tier-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tier-studio .tier-head h2 {
+  font-family: var(--studio);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffd9a0, #f09a8a 55%, #b3a5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tier-arcade .tier-head h2 {
+  font-family: var(--pixel);
+  font-size: 16px;
+  color: var(--accent-2);
+  text-shadow: 2px 2px 0 #e2401c;
+}
+
+/* ------------------------------------------------------------ studio cards */
+
+/* One wide card per row, led by a 16:9 picture of the game. */
+.studio-games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.studio-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 14px 28px 14px 14px;
+  background: linear-gradient(135deg, #1c2140, #131729 60%);
+  border: 1px solid #343c66;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  font-family: var(--studio);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.studio-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #1b2a5c;
+}
+
+.studio-kind {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f09a8a;
+}
+
+.studio-card h2 {
+  margin: 0 0 10px;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.studio-blurb {
+  margin: 0 0 20px;
+  color: #b4bad8;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.studio-card .actions {
+  grid-column: auto;
+  gap: 10px;
+}
+
+.studio-card .tag {
+  grid-column: auto;
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--studio);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.studio-card .tag-play {
+  background: linear-gradient(180deg, #ffa27f, #e8604a);
+  color: #2a0c05;
+}
+
+.studio-card .tag-solo {
+  border-color: #59618f;
+  color: var(--text);
+}
+
+.studio-card .tag-solo:hover {
+  border-color: #ffa27f;
+  background: rgb(255 162 127 / 0.12);
+  color: #ffd9c8;
+}
+
+.studio-card:hover,
+.studio-card:has(.game-link:focus-visible) {
+  border-color: #f09a8a;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+  transform: translateY(-2px);
+}
+
+.studio-card:has(.game-link:focus-visible) {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.studio-card .tag-solo:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .studio-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 12px 12px 20px;
+  }
+
+  .studio-body {
+    padding: 0 8px;
+  }
+
+  .studio-blurb {
+    font-size: 15px;
+  }
 }
 
 /* ------------------------------------------------------------ game cards */
@@ -290,7 +470,10 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .live,
   .live:hover,
-  .live:has(.game-link:focus-visible) {
+  .live:has(.game-link:focus-visible),
+  .studio-card,
+  .studio-card:hover,
+  .studio-card:has(.game-link:focus-visible) {
     transition: none;
     transform: none;
   }

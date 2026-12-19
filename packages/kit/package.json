@@ -6,6 +6,7 @@
   "description": "What every Warrick game shares: rooms, lobby, networking, the page shell, base styles and build config.",
   "exports": {
     "./style.css": "./src/client/style.css",
+    "./style-studio.css": "./src/client/style-studio.css",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./vite": "./src/vite.ts",
     "./shared/*": "./src/shared/*.ts",

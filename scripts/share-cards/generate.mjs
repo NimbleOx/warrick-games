@@ -5,7 +5,17 @@
 //
 //   npm run share-cards
 //
-// Text is set in the site's own fonts (in fonts/, with their licences), drawn by resvg.
+// Studio cards (<div class="studio-card"> on the hub) get their own layout, led by the card's
+// picture (hub/public/studio/<slug>.svg, .png or .jpg) and set in Nunito, Studio's face.
+//
+// Text is set in the site's own fonts (in fonts/, with their licences), drawn by resvg. Nunito's
+// files are static instances (400 and 800) of its variable font, since resvg draws only a
+// variable font's default weight.
+//
+// Name games (or "hub") to draw only those, and --out=<dir> to write <dir>/<slug>.png instead
+// of into the games, to try a card without touching the others:
+//
+//   npm run share-cards -- bump-start --out=/tmp/cards
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,15 +26,33 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
 const W = 1200;
 const H = 630;
-const fontFiles = ["PressStart2P-Regular.ttf", "IBMPlexMono-Regular.ttf", "IBMPlexMono-Medium.ttf"].map((f) =>
-  path.join(here, "fonts", f),
-);
+const fontFiles = [
+  "PressStart2P-Regular.ttf",
+  "IBMPlexMono-Regular.ttf",
+  "IBMPlexMono-Medium.ttf",
+  "Nunito-Regular.ttf",
+  "Nunito-ExtraBold.ttf",
+].map((f) => path.join(here, "fonts", f));
 
 const BG = "#0b0d17";
 const TEXT = "#e9ecf8";
 const MUTED = "#8d94b8";
 // The hub's logo colours (hub/public/style.css).
 const HUB_LOGO = { logo: "#ffd23f", shade: "#e2401c", deep: "#6b1208" };
+// Studio's kicker colour (.studio-kind in hub/public/style.css).
+const STUDIO_KIND = "#f09a8a";
+const PICTURE_TYPES = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" };
+
+const args = process.argv.slice(2);
+const outDir = args.find((a) => a.startsWith("--out="))?.slice(6);
+const only = args.filter((a) => !a.startsWith("--"));
+const wanted = (slug) => only.length === 0 || only.includes(slug);
+const outFile = (slug) =>
+  outDir
+    ? path.join(outDir, `${slug}.png`)
+    : slug === "hub"
+      ? path.join(root, "hub/public/og.png")
+      : path.join(root, "games", slug, "public/og.png");
 
 const hubHtml = fs.readFileSync(path.join(root, "hub/public/index.html"), "utf8");
 const games = [...hubHtml.matchAll(/<div class="game live">([\s\S]*?)<\/li>/g)].map(([, card]) => {
@@ -36,11 +64,35 @@ const games = [...hubHtml.matchAll(/<div class="game live">([\s\S]*?)<\/li>/g)].
     icon: fs.readFileSync(path.join(root, "hub/public/icons", `${slug}.svg`)),
   };
 });
+const studio = [...hubHtml.matchAll(/<div class="studio-card">([\s\S]*?)<\/li>/g)].map(([, card]) => {
+  const slug = card.match(/<a class="game-link" href="\/([\w-]+)\/">/)[1];
+  const src = card.match(/<img class="studio-pic" src="\/([^"]+)"/)[1];
+  const type = PICTURE_TYPES[path.extname(src).toLowerCase()];
+  if (!type) throw new Error(`${slug}: a Studio picture must be SVG, PNG or JPEG, not ${src}`);
+  return {
+    slug,
+    name: text(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
+    kind: text(card.match(/<p class="studio-kind">([\s\S]*?)<\/p>/)?.[1] ?? ""),
+    picture: { type, data: fs.readFileSync(path.join(root, "hub/public", src)) },
+  };
+});
 const tagline = text(hubHtml.match(/<p class="tagline">([\s\S]*?)<\/p>/)[1]);
 
-render(hubCard(), path.join(root, "hub/public/og.png"));
-for (const g of games) render(gameCard(g), path.join(root, "games", g.slug, "public/og.png"));
-console.log(`Wrote the hub's card and ${games.length} game cards.`);
+if (outDir) fs.mkdirSync(outDir, { recursive: true });
+let n = 0;
+if (wanted("hub")) (render(hubCard(), outFile("hub")), n++);
+for (const g of games) if (wanted(g.slug)) (render(gameCard(g), outFile(g.slug)), n++);
+for (const g of studio) {
+  if (!wanted(g.slug)) continue;
+  // A Studio card can go on the hub before its game's folder has a public/ to hold the picture.
+  if (!fs.existsSync(path.dirname(outFile(g.slug)))) {
+    console.log(`Skipped ${g.slug}: no ${path.relative(root, path.dirname(outFile(g.slug)))}/ yet.`);
+    continue;
+  }
+  render(studioCard(g), outFile(g.slug));
+  n++;
+}
+console.log(`Wrote ${n} card${n === 1 ? "" : "s"}${outDir ? ` into ${outDir}` : ""}.`);
 
 // ------------------------------------------------------------------ cards
 
@@ -54,6 +106,41 @@ function gameCard(g) {
     ${logo(words, x, 210, 56, 84, colors)}
     ${lines(blurb, x, 210 + 84 * (words.length - 1) + 92, 28, 42, MUTED, "IBM Plex Mono")}
     <text x="${x}" y="540" font-family="IBM Plex Mono" font-weight="500" font-size="26" fill="${TEXT}">warrick.games/${esc(g.slug)}</text>`);
+}
+
+/** A Studio game's card: its picture, full bleed, with its name over a shade on the left. */
+function studioCard(g) {
+  const x = 72;
+  const words = g.name.split(" ");
+  // One line if the name fits, else a word a line.
+  const rows = g.name.length <= 14 ? [g.name] : words;
+  const size = 96;
+  const step = 98;
+  const nameY = 470 - (rows.length - 1) * step;
+  const pic = `<image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" href="data:${g.picture.type};base64,${g.picture.data.toString("base64")}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${BG}" stop-opacity="0.92"/>
+      <stop offset="0.38" stop-color="${BG}" stop-opacity="0.6"/>
+      <stop offset="0.7" stop-color="${BG}" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.45" stop-color="${BG}" stop-opacity="0"/>
+      <stop offset="1" stop-color="${BG}" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="${BG}"/>
+  ${pic}
+  <rect width="${W}" height="${H}" fill="url(#side)"/>
+  <rect width="${W}" height="${H}" fill="url(#foot)"/>
+  ${g.kind ? `<text x="${x}" y="${nameY - size - 6}" font-family="Nunito" font-weight="800" font-size="26" letter-spacing="3" fill="${STUDIO_KIND}">${esc(g.kind.toUpperCase())}</text>` : ""}
+  <g font-family="Nunito" font-weight="800" font-size="${size}" letter-spacing="-1">
+    ${rows.map((r, i) => `<text x="${x}" y="${nameY + i * step + 4}" fill="${BG}" fill-opacity="0.5">${esc(r)}</text>`).join("")}
+    ${rows.map((r, i) => `<text x="${x}" y="${nameY + i * step}" fill="${TEXT}">${esc(r)}</text>`).join("")}
+  </g>
+  <text x="${x}" y="${nameY + (rows.length - 1) * step + 66}" font-family="Nunito" font-weight="400" font-size="28" fill="${TEXT}" fill-opacity="0.85">warrick.games/${esc(g.slug)}</text>
+</svg>`;
 }
 
 function hubCard() {

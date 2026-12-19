@@ -22,6 +22,7 @@ What every Warrick game shares, so each game's folder holds only its game: rooms
 | `@warrick/kit/client/hud` | `showClock(el, msLeft, lowMs, fmt?)`: a turn clock that goes `low` near the end; `Feed`: the last five things that happened, fading out (`push`, `clear`, and `age` every frame) |
 | `@warrick/kit/client/audio` | the synthesized-sound core (`tone`, `noiseBurst`, mute, and `audioOut` for sounds that keep going); each game builds its own `sfx` |
 | `@warrick/kit/style.css` | base styles: colours as custom properties, buttons, home, lobby, chat, modals, results table, toast |
+| `@warrick/kit/style-studio.css` | the Studio theme, for Studio-tier games: the base styles (it imports them) with a rounded sans (Nunito) in place of the pixel font, its own type scale, smooth image scaling, softer surfaces and rounder corners, on the same custom properties (see Styles below) |
 | `@warrick/kit/testing/room` | runs a game's real `Room` in Node with fake sockets and storage, for its tests (see below) |
 
 ## How a game uses it
@@ -43,6 +44,8 @@ The room calls `onTimer` once `timerAt` has come. After a restart (every deploy 
 **Clock.** `shell.skew` (and `shell.serverNow()`) follow the server's clock: from the quickest of the last few pings (each carries the client's clock, and the pong sends it back), or from the newest message until a ping is back. `shell.rtt` is that quickest round trip, in ms (null until a ping is back). The shell pings on each welcome, and every 5 seconds while `isLive`.
 
 **Styles.** The game's stylesheet starts with `@import "@warrick/kit/style.css";`, sets its colours in `:root` (`--accent`, `--accent-edge`, `--accent-ink`, `--accent-hi`, `--accent-hi-edge`, `--logo`, `--logo-shade`, `--logo-deep`, `--code-shade`, and for a different palette the surface colours), then styles its game screen.
+
+A Studio game (one on the hub's Studio tier) imports `@warrick/kit/style-studio.css` instead, and its `index.html` loads Nunito (`family=Nunito:wght@400;600;700;800`) in place of Press Start 2P and IBM Plex Mono. It sets its colours the same way; the theme adds `--display` and `--body` (both Nunito), `--radius-lg`, `--shadow` and a type scale (`--fs-sm`, `--fs-md`, `--fs-h`, `--fs-title`, `--fs-logo`), and points `--pixel` and `--mono` at its own faces so nothing falls back to the pixel font. Its attract canvas is scaled smoothly, not pixelated.
 
 ## Turn clocks
 

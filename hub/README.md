@@ -7,14 +7,30 @@ npm run dev -w hub      # http://localhost:8787 (the root .claude/launch.json us
 npm run deploy -w hub   # wrangler deploy
 ```
 
-- Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`).
+- Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`, `/studio/`).
 - Unknown paths get `public/404.html`.
 - When a game goes live, give its card in `public/index.html` the title link (`<a class="game-link" href="/<name>/">`), which covers the whole card. A game with solo play also gets a Solo button beside Play (`<a class="tag tag-solo" href="/<name>/solo">`), which starts a solo game straight away (see the kit's README).
+- The page has two tiers, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`); every other game is Arcade. Arcade cards are the `<div class="game live">` cards in `<ul class="games">`, each with an icon (below).
 - Before attaching a custom domain, check DNS against the zone's authoritative nameservers (`dig @mina.ns.cloudflare.com <name>`), not the local resolver, which caches the "doesn't exist" answer for 30 minutes.
+
+## Studio cards
+
+A Studio card is wide and led by a picture of the game. Copy Bump Start's in `public/index.html`:
+
+- `<div class="studio-card">` in a `<li>` of `<ul class="studio-games">`, one card to a row. Inside, in order: the picture, then `.studio-body` with the kicker (`<p class="studio-kind">`, two to four words on what kind of game it is), the title link (`<h2><a class="game-link" href="/<name>/">`, which covers the whole card, as on arcade cards), the description (`<p class="studio-blurb">`, two sentences at most) and the actions (Play, and Solo for a game with solo play, the same `tag-play` and `tag-solo` as arcade cards).
+- No icon tile and no pixel font: the card is set in Nunito, Studio's face, loaded with the page's other fonts.
+- The share-card script (`npm run share-cards`) reads the picture, kicker and title from the card, so keep those class names.
+
+### Pictures
+
+- One per Studio game, at `public/studio/<name>.svg`, `.png` or `.jpg` (the share-card script reads only those three), in `<img class="studio-pic" src="/studio/<name>.…" alt="" width="…" height="…">`. The `alt` stays empty: the title next to it says what the picture is.
+- 16:9, at least 1280×720. The card crops anything else to 16:9 (`object-fit: cover`), and the share card crops it to 1200×630, so keep what matters away from the top and bottom edges, and the left third clear enough to set the game's name over.
+- A real screenshot of the game, once it's live. Until then, an original drawing of it (Bump Start's is a placeholder SVG): no art, characters or look from any other game.
+- Keep it light (under ~300 KB): it's on the hub's first screen.
 
 ## Icons
 
-Each game has a 32×32 SVG in `public/icons/<name>.svg`. They're one set, so a new icon follows the same rules:
+Each arcade game has a 32×32 SVG in `public/icons/<name>.svg`. They're one set, so a new icon follows the same rules:
 
 - The tile is `<rect width="32" height="32" rx="6">` filled with its hue's **tile** tone. Every hue's colors have the same chroma (OKLCH), so no icon is louder than the others.
 - One hue leads the icon and its tile. Use one more hue at most, plus the neutrals. Pick a lead hue its neighbours on the page don't use.

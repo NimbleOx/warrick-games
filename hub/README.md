@@ -4,8 +4,10 @@ The page at **https://warrick.games/**: a list of the games, each linking to its
 
 ```bash
 npm run dev -w hub      # http://localhost:8787 (the root .claude/launch.json uses 5170)
-npm run deploy -w hub   # wrangler deploy
+npm run deploy -w hub   # cf deploy
 ```
+
+The hub runs on the `cf` command (the games still use wrangler). `cloudflare.config.ts` holds the Worker's settings and its Custom Domain; `wrangler.config.ts` names the folder of static files. `cf` uses whichever Cloudflare login is active, so sign in as the one that owns warrick.games (`npx cf auth whoami` shows it).
 
 - Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`, `/studio/`).
 - Unknown paths get `public/404.html`.

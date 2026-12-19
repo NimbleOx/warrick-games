@@ -7,10 +7,10 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "cf deploy",
     "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
     "test": "vitest run",
     "bench": "vitest bench --run",
-    "cf-typegen": "wrangler types --include-runtime=false"
+    "cf-typegen": "cf workers types --include-runtime=false"
   }
 }

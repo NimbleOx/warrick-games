@@ -13,6 +13,7 @@ What every Warrick game shares, so each game's folder holds only its game: rooms
 | `@warrick/kit/shared/protocol` | `BasePlayer`, `BaseState`, `LogEntry`, the lobby's client messages and the room's server messages |
 | `@warrick/kit/shared/constants` | room codes, `MAX_PLAYERS`, the default colours, CPU levels, close codes |
 | `@warrick/kit/shared/rng` | seeded random numbers: `mulberry32`, `randInt`, `shuffle`, `rngStep` (one step on a state kept in plain data), and `randomSeed()` from the platform's secure random numbers |
+| `@warrick/kit/shared/dmath` | deterministic maths for sims stepped in both the browser and the worker: `dsin`, `dcos`, `datan`, `datan2`, `wrapAngle`, `deg`, `PI`, `TAU` (polynomials, the same bits in every engine) |
 | `@warrick/kit/shared/build` | `buildId()`: the build's id, the same in its client and worker |
 | `@warrick/kit/client/shell` | `Shell`: the home card (with the link back to the hub), create/join, the lobby, chat, connection status, leave, mute |
 | `@warrick/kit/client/net` | the reconnecting WebSocket (it notices a dead one), with the heartbeat real-time games need, `ClockSync` and a `?lag=150` dev aid |

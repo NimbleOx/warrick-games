@@ -24,6 +24,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Dust Up | `/dust-up/` | `games/dust-up` | live | 5188 |
 | Shove Off | `/shove-off/` | `games/shove-off` | live | 5189 |
 | Flip Side | `/flip-side/` | `games/flip-side` | live | 5190 |
+| Bump Start | `/bump-start/` | `games/bump-start` | in development | 5191 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

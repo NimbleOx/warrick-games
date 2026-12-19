@@ -108,6 +108,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/flip-side", "--", "--port", "5190", "--strictPort"],
       "port": 5190
+    },
+    {
+      "name": "bump-start",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/bump-start", "--", "--port", "5191", "--strictPort"],
+      "port": 5191
     }
   ]
 }

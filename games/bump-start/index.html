@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bump Start</title>
+    <meta name="description" content="Side-on stunt driving against your friends: everyone drives the same stages at once. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Bump Start" />
+    <meta property="og:description" content="Side-on stunt driving against your friends: everyone drives the same stages at once." />
+    <meta property="og:url" content="https://warrick.games/bump-start/" />
+    <meta property="og:image" content="https://warrick.games/bump-start/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bump Start: side-on stunt driving against your friends." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#14213d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Bump Start <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <div class="labels" id="labels"></div>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="hud-chip stage-chip">
+              <span class="stage-no" id="hud-stage-no"></span>
+              <span class="stage-name" id="hud-stage-name"></span>
+            </div>
+            <div class="hud-chip time-chip">
+              <span class="time" id="hud-time">0.00</span>
+              <span class="best" id="hud-best"></span>
+            </div>
+            <div class="cps" id="hud-cps" aria-label="Checkpoints"></div>
+          </div>
+          <div class="hud-mid">
+            <div class="alert" id="hud-alert" hidden></div>
+          </div>
+          <ol class="live-board" id="standings" aria-label="Standings"></ol>
+        </div>
+
+        <div class="banner" id="banner" hidden>
+          <div class="banner-small" id="banner-small"></div>
+          <div class="banner-big" id="banner-big"></div>
+        </div>
+
+        <div class="wreck" id="wreck" hidden>
+          <span class="wreck-label" id="wreck-label">Wrecked</span>
+          <span class="wreck-bar"><i id="wreck-bar"></i></span>
+          <span class="wreck-left" id="wreck-left"></span>
+        </div>
+
+        <div class="notice" id="watching" hidden></div>
+
+        <p class="keys-hint" id="keys-hint">
+          <kbd>→</kbd> <kbd>D</kbd> gas · <kbd>←</kbd> <kbd>A</kbd> brake &amp; reverse · in the air, gas tips the nose up and brake tips it down
+        </p>
+
+        <div class="pedals" id="pedals" hidden>
+          <div class="pedal pedal-brake" id="pedal-brake" role="button" aria-label="Brake">
+            <span class="pedal-icon">◀</span><span>Brake</span>
+          </div>
+          <div class="pedal pedal-gas" id="pedal-gas" role="button" aria-label="Gas">
+            <span>Gas</span><span class="pedal-icon">▶</span>
+          </div>
+        </div>
+
+        <!-- Between stages -->
+        <div class="stage-results" id="stage-results" hidden>
+          <div class="card sr-card">
+            <div class="sr-kicker" id="sr-kicker"></div>
+            <h2 class="sr-title" id="sr-title"></h2>
+            <p class="sr-best" id="sr-best"></p>
+            <table class="sr-table">
+              <thead>
+                <tr><th></th><th>Driver</th><th>Time</th><th>Wrecks</th><th>Points</th><th>Total</th></tr>
+              </thead>
+              <tbody id="sr-rows"></tbody>
+            </table>
+            <div class="sr-next"><span id="sr-next"></span><span class="sr-bar"><i id="sr-bar"></i></span></div>
+          </div>
+        </div>
+
+        <aside class="chat-dock" id="chat-dock">
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- After each match -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <table class="standings-table">
+            <thead id="results-head"></thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

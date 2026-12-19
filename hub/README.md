@@ -3,11 +3,11 @@
 The page at **https://warrick.games/**: a list of the games, each linking to its own path. It's static files in `public/`, deployed as a Cloudflare Worker with no script on the Custom Domain `warrick.games`. The [root README](../README.md) explains how the game routes take precedence over it.
 
 ```bash
-npm run dev -w hub      # http://localhost:8787 (the root .claude/launch.json uses 5170)
-npm run deploy -w hub   # cf deploy
+npm run dev -w hub      # a Vite static server for public/ (the root .claude/launch.json uses 5170)
+npm run deploy -w hub   # cf deploy public
 ```
 
-The hub runs on the `cf` command (the games still use wrangler). `cloudflare.config.ts` holds the Worker's settings and its Custom Domain; `wrangler.config.ts` names the folder of static files. `cf` uses whichever Cloudflare login is active, so sign in as the one that owns warrick.games (`npx cf auth whoami` shows it).
+The hub deploys with the `cf` command, as the games do. `cloudflare.config.ts` holds the Worker's settings and its Custom Domain, and the deploy script names the folder of static files. `vite.config.ts` is only the dev server: it serves `public/` as it is, with `404.html` for unknown paths. `cf` uses whichever Cloudflare login is active, so sign in as the one that owns warrick.games (`npx cf auth whoami` shows it).
 
 - Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`, `/studio/`).
 - Unknown paths get `public/404.html`.

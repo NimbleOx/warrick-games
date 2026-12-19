@@ -6,7 +6,7 @@ export default defineConfig({
     compatibilityDate: "2026-10-01",
     workersDev: false,
     previewUrls: false,
-    // No script: the hub is just static files (wrangler.config.ts names the folder).
+    // No script: the hub is just static files (the deploy script names the folder, public).
     assets: {
       // Unknown paths, including games that aren't deployed yet, get public/404.html.
       notFoundHandling: "404-page",

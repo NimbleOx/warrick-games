@@ -40,7 +40,7 @@ The room calls `onTimer` once `timerAt` has come. After a restart (every deploy 
 
 **Builds.** `gameConfig` gives the client and the worker the same build id, and the shell sends it in `hello`. A room tells a page with a different id (or none, from before ids) to reload, and the shell reloads, at most once a minute so a deploy that's still rolling out can't loop it. Set `WARRICK_BUILD` to choose the id.
 
-**Types.** A game's `worker-configuration.d.ts` holds only its own bindings: `npm run cf-typegen` in the game runs `wrangler types --include-runtime=false`. The Workers runtime's types are written once, into the kit's `worker-runtime.d.ts` (`npm run cf-typegen -w packages/kit`, for the `compatibility_date` in the kit's `wrangler.jsonc`, which matches the games'), and each game's `tsconfig.worker.json` includes that file.
+**Types.** A game's `worker-configuration.d.ts` holds only its own bindings and is kept by hand, to match its `cloudflare.config.ts`. The Workers runtime's types are written once, into the kit's `worker-runtime.d.ts`: `npm run cf-typegen -w packages/kit` runs `cf workers types` for the `compatibilityDate` in the kit's own `cloudflare.config.ts` (which matches the games') and keeps the runtime part. Each game's `tsconfig.worker.json` includes that file.
 
 **Clock.** `shell.skew` (and `shell.serverNow()`) follow the server's clock: from the quickest of the last few pings (each carries the client's clock, and the pong sends it back), or from the newest message until a ping is back. `shell.rtt` is that quickest round trip, in ms (null until a ping is back). The shell pings on each welcome, and every 5 seconds while `isLive`.
 

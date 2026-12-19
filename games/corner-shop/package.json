@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "deploy": "cf deploy",
     "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
-    "test": "vitest run",
-    "cf-typegen": "cf workers types --include-runtime=false"
+    "test": "vitest run"
   }
 }

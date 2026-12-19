@@ -25,7 +25,7 @@ export function gameConfig(slug: string, extra: UserConfig = {}) {
 /**
  * Workers static assets are looked up by request path and know nothing about Vite's `base`, so
  * /<slug>/assets/x.js has to be the file <slug>/assets/x.js. Vite writes the client build to
- * the root of dist/client; this moves it into <slug>/. index.html stays at the root, because
+ * the root of the output folder; this moves it into <slug>/. index.html stays at the root, because
  * the single-page-application fallback always serves /index.html.
  */
 function nestClientUnderBase(base: string): Plugin {

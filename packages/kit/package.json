@@ -17,6 +17,6 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "cf-typegen": "wrangler types worker-runtime.d.ts --include-env=false"
+    "cf-typegen": "cf workers types && (echo '/* eslint-disable */' && sed -n '/^\\/\\/ Runtime types generated/,$p' .cloudflare/types/index.d.ts) > worker-runtime.d.ts"
   }
 }

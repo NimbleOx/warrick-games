@@ -37,7 +37,7 @@ games/<name>/   one game: Vite client, Worker, one Durable Object per room, on t
 packages/kit/   what the games share: rooms, the lobby, networking, the page shell, base styles, build config
 ```
 
-This is an npm workspace. The shared tooling (Vite, the Cloudflare Vite plugin, wrangler, Vitest, TypeScript) is in the root `package.json`, with one `package-lock.json`.
+This is an npm workspace. The shared tooling (Vite, the Cloudflare Vite plugin, the `cf` command, Vitest, TypeScript) is in the root `package.json`, with one `package-lock.json`.
 
 The games' shared code lives in `packages/kit` (`@warrick/kit`; see its README): the Durable Object base, the lobby rules, the Worker router, the reconnecting socket, the home/lobby/chat shell, the sound core, HUD and canvas helpers (a turn clock, a kill feed, colour arithmetic), the base stylesheet and the Vite and TypeScript config. Each game keeps only its own rules, screen and look. Every game is built on it.
 
@@ -62,8 +62,8 @@ npm run deploy -w hub
 ## Adding a game
 
 1. Create `games/<name>/`, give it a free port in `.claude/launch.json` and a row in the table above. Start from a game like it: Stack Attack or Turf War (real-time), Crater Club (turn-based), or Light Cycles (real-time rounds with timers between them).
-2. Build it on `@warrick/kit` (see its README): `vite.config.ts` is `gameConfig("<name>")`, which sets Vite's `base` to `/<name>/` and nests the built client under `dist/client/<name>/` (Workers static assets are looked up by request path and ignore Vite's `base`); the Worker is `gameWorker("<name>")`, with its API under `/<name>/api/...`; the client's `Shell` builds every URL from `import.meta.env.BASE_URL`. Its `tsconfig.worker.json` includes the kit's `worker-runtime.d.ts`, and its `cf-typegen` script is `wrangler types --include-runtime=false`, so its own `worker-configuration.d.ts` holds only its bindings.
-3. Give its `wrangler.jsonc` the route `{ "pattern": "warrick.games/<name>*", "zone_name": "warrick.games" }`, `workers_dev: false` and `run_worker_first: ["/<name>/api/*"]`.
+2. Build it on `@warrick/kit` (see its README): `vite.config.ts` is `gameConfig("<name>")`, which sets Vite's `base` to `/<name>/` and nests the built client under `<name>/` in the build output (`.cloudflare/output/`) (Workers static assets are looked up by request path and ignore Vite's `base`); the Worker is `gameWorker("<name>")`, with its API under `/<name>/api/...`; the client's `Shell` builds every URL from `import.meta.env.BASE_URL`. Its `tsconfig.worker.json` includes the kit's `worker-runtime.d.ts`, and its own `worker-configuration.d.ts`, kept by hand, holds only its bindings.
+3. Copy another game's `cloudflare.config.ts` and change the name in it: the route `warrick.games/<name>*` on the zone `warrick.games`, `workersDev: false`, `runWorkerFirst: ["/<name>/api/*"]`, and the `GameRoom` Durable Object as an export with its `GAME_ROOM` binding. Builds and deploys go through the `cf` command (`cf deploy`); nothing uses wrangler.
 4. Pick its `localStorage` prefix (`cc`, `lc`, …) and pass it to the `Shell`: every game shares the warrick.games origin.
 5. Write its `README.md` with the same sections as the other games' (Playing, Development, Deploying, How it works), and a `CLAUDE.md` with the rules and design its code keeps to.
 6. Deploy the game, then give it a live card in `hub/public/index.html` (copy one; a game with solo play gets the Solo button too) and an icon in `hub/public/icons/` (see the hub's README), and deploy the hub.

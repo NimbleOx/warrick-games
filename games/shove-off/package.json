@@ -10,7 +10,6 @@
     "deploy": "cf deploy",
     "typecheck": "tsc -p tsconfig.client.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
     "test": "vitest run",
-    "sim": "vitest run --config vitest.sim.config.ts",
-    "cf-typegen": "cf workers types --include-runtime=false"
+    "sim": "vitest run --config vitest.sim.config.ts"
   }
 }

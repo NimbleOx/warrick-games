@@ -13,7 +13,7 @@
 import type { CpuLevel } from "@warrick/kit/shared/protocol";
 import { mulberry32, type Rng } from "@warrick/kit/shared/rng";
 import { FRAME_MS, TICK_HZ } from "./constants";
-import { Car, IN_BRAKE, IN_GAS, carFromNumbers, carNumbers, stepCar } from "./sim";
+import { Car, EV_WRECK, IN_BRAKE, IN_GAS, TUNE, carFromNumbers, carNumbers, startCar, stepCar } from "./sim";
 import type { Stage } from "./stages";
 
 // ---------------------------------------------------------------------------------------------
@@ -112,6 +112,21 @@ const LEVELS: Record<CpuLevel, Level> = {
 // ---------------------------------------------------------------------------------------------
 // What the CPU knows about a stage: the ground's height and slope along it, and the pits.
 
+/**
+ * A stretch that takes the right speed: a pit with no mover in it, or a tunnel (where a car that
+ * takes off hits the roof).
+ */
+interface Span {
+  x0: number;
+  x1: number;
+  /**
+   * The steady speeds that get a car through, coming from up to `HINT_RUN` before it (see
+   * `speedHint`): [slowest, fastest], or null if none does. Worked out the first time a CPU comes
+   * near (undefined till then), so a room never pays for all of them at once.
+   */
+  speeds?: [number, number] | null;
+}
+
 interface Pit {
   x0: number;
   x1: number;
@@ -122,12 +137,14 @@ interface Pit {
 }
 
 interface TrackMap {
+  stage: Stage;
   x0: number;
   /** Ground height every STEP units (NaN over a pit). */
   h: Float64Array;
   pits: Pit[];
   /** Where each mover reaches, at rest. */
   movers: { x0: number; x1: number }[];
+  spans: Span[];
 }
 
 const STEP = 16;
@@ -135,8 +152,6 @@ const STEP = 16;
 const TAIL = 120;
 /** Ticks it reverses for a run-up at a jump it can't make from where it is. */
 const RUN_UP = 75;
-/** How far before a gap it stops cruising and floors it. */
-const RUN_UP_LEN = 1500;
 const maps = new WeakMap<Stage, TrackMap>();
 
 function mapOf(stage: Stage): TrackMap {
@@ -162,11 +177,17 @@ function mapOf(stage: Stage): TrackMap {
     const x = x0 + i * STEP;
     h[i] = pits.some((p) => x > p.x0 && x < p.x1) ? NaN : topAt(stage, x);
   }
-  const movers = stage.movers.map((mv) => {
+  const reachOf = (mv: Stage["movers"][number]) => {
     const xs = mv.shape.filter((_, i) => i % 2 === 0);
     return { x0: mv.px + Math.min(...xs), x1: mv.px + Math.max(...xs) };
-  });
-  m = { x0, h, pits, movers };
+  };
+  // A tunnel's roof never moves: nothing to wait for, so not a mover here; it's a span.
+  const movers = stage.movers.filter((mv) => mv.kind !== "roof").map(reachOf);
+  const spans: Span[] = [
+    ...pits.filter((p) => !p.mover).map((p) => ({ x0: p.x0, x1: p.x1 })),
+    ...stage.movers.filter((mv) => mv.kind === "roof").map(reachOf),
+  ].sort((a, b) => a.x0 - b.x0);
+  m = { stage, x0, h, pits, movers, spans };
   maps.set(stage, m);
   return m;
 }
@@ -197,15 +218,76 @@ function slopeAt(m: TrackMap, x: number): number {
   return Math.atan2(b - a, 80);
 }
 
+/** How far before a pit `speedHint` starts its runs, at most, and the speeds it tries. */
+const HINT_RUN = 1500;
+const HINT_SPEEDS = [400, 500, 600, 700, 800, 900, 1000, 1100, 1300];
+
+/**
+ * Which steady speeds get a car through a span: it plays a car at each speed (gas below it, brake
+ * well above it, level in the air) from up to `HINT_RUN` before it (after the last pit, span or
+ * mover before it) until it's on its wheels well past the span or come to grief, and gives the widest
+ * run of speeds that made it. A person learns this by trying; the sim is exact, so a CPU can just
+ * look. Some jumps need full speed; some (a crest, or a jump before a short shelf) throw a car
+ * that's too fast past where it should land; a tunnel's roof catches any car that takes off.
+ * A few ms, once per span.
+ */
+function speedHint(stage: Stage, m: TrackMap, p: Span): [number, number] | null {
+  let from = p.x0 - HINT_RUN;
+  for (const q of m.pits) if (q.x1 < p.x0) from = Math.max(from, q.x1 + 60);
+  for (const q of m.spans) if (q.x1 < p.x0) from = Math.max(from, q.x1 + 60);
+  for (const mv of m.movers) if (mv.x1 < p.x0) from = Math.max(from, mv.x1 + 60);
+  if (p.x0 - from < 300) return null;
+  // Made it: on its wheels a way past (a jump onto a short shelf before another pit isn't made by
+  // flying over both), short of the next mover (a steady speed can't wait for one).
+  let until = p.x1 + 800;
+  for (const mv of m.movers) if (mv.x0 > p.x1) until = Math.min(until, mv.x0 - 100);
+  until = Math.max(until, p.x1 + 80);
+  const ok = HINT_SPEEDS.map((v) => {
+    const c = startCar(stage);
+    const dx = from - c.x;
+    const dy = topAt(stage, from) - topAt(stage, c.x);
+    c.x += dx;
+    c.y += dy;
+    c.vx = v;
+    for (let i = 0; i < 2; i++) {
+      c.wx[i] += dx;
+      c.wy[i] += dy;
+      c.wvx[i] = v;
+      c.ws[i] = v / TUNE.wheelR;
+    }
+    for (let t = 0; t < 900; t++) {
+      const air = (c.touch & 3) === 0;
+      const bits = air ? (c.a > 0.12 ? IN_BRAKE : c.a < -0.12 ? IN_GAS : 0) : c.vx < v ? IN_GAS : c.vx > v + 60 ? IN_BRAKE : 0;
+      stepCar(c, bits, stage);
+      if (c.events.some((e) => e.k === EV_WRECK) || fallen(m, c)) return false;
+      if (!air && c.x > until) return true;
+    }
+    return false;
+  });
+  let best: [number, number] | null = null;
+  for (let i = 0; i < ok.length; i++) {
+    if (!ok[i]) continue;
+    let j = i;
+    while (j + 1 < ok.length && ok[j + 1]) j++;
+    if (!best || j - i > HINT_SPEEDS.indexOf(best[1]) - HINT_SPEEDS.indexOf(best[0])) best = [HINT_SPEEDS[i], HINT_SPEEDS[j]];
+    i = j;
+  }
+  return best;
+}
+
+/** The next span with a speed hint within `HINT_RUN` ahead of x, if any. */
+function hintAhead(m: TrackMap, x: number): Span | null {
+  for (const p of m.spans) {
+    if (p.x0 <= x || p.x0 >= x + HINT_RUN) continue;
+    if (p.speeds === undefined) p.speeds = speedHint(m.stage, m, p);
+    if (p.speeds) return p;
+  }
+  return null;
+}
+
 /** The car has fallen into a pit, past saving. */
 function fallen(m: TrackMap, c: Car): boolean {
   for (const p of m.pits) if (c.x > p.x0 && c.x < p.x1 && c.y < p.lip - 60) return true;
-  return false;
-}
-
-/** In the run-up to a jump over a pit (with no mover in it): no cruising, full gas. */
-function runUp(m: TrackMap, x: number): boolean {
-  for (const p of m.pits) if (!p.mover && p.x0 > x && p.x0 < x + RUN_UP_LEN) return true;
   return false;
 }
 
@@ -350,8 +432,15 @@ export class CpuPilot {
     switch (plan.ground) {
       case G_GAS:
         return gas;
-      case G_CRUISE:
-        return c.vx < this.lv.cruise || runUp(m, c.x) ? gas : 0;
+      case G_CRUISE: {
+        // Its own cruising speed, or, coming up to a jump, a speed that gets over it.
+        const p = hintAhead(m, c.x);
+        if (!p) return c.vx < this.lv.cruise ? gas : 0;
+        const [lo, hi] = p.speeds!;
+        // Well inside it: it's the speed on the flat, and a downhill or a crest adds to it.
+        const aim = hi >= 1300 ? Math.max(lo + 60, this.lv.cruise) : Math.max(lo + 60, Math.min(hi - 120, this.lv.cruise));
+        return c.vx < aim ? gas : c.vx > aim + 100 ? IN_BRAKE : 0;
+      }
       case G_FEATHER:
         return (c.tick >> 3) & 1 ? gas : 0;
       case G_COAST:
@@ -383,7 +472,7 @@ export class CpuPilot {
       if (tried.length && this.stats.steps >= budget) return;
       const r = this.rollout(start, plan, stage, m);
       // Going over the cruising speed has to be worth it.
-      if (plan.ground === G_GAS && lv.eager && !runUp(m, car.x)) r.score -= lv.eager;
+      if (plan.ground === G_GAS && lv.eager) r.score -= lv.eager;
       tried.push(r);
     };
     const nowAir = (car.touch & 3) === 0;
@@ -409,8 +498,9 @@ export class CpuPilot {
     const final: Tried[] = [];
     for (const t of tried) {
       if (final.length >= 2 && t.score <= final[1].score) break;
-      // Out of time: the best checked so far will do.
-      if (final.length && this.stats.steps >= budget) break;
+      // Out of time: the best checked so far will do, unless the check sank it below this one (a
+      // check only lowers a score, so this one might still come out on top).
+      if (final.length && this.stats.steps >= budget && final[0].score >= t.score) break;
       if (t.end) t.score -= this.tail(t.end, t.plan, stage, m);
       final.push(t);
       final.sort((a, b) => b.score - a.score);
@@ -425,8 +515,9 @@ export class CpuPilot {
     )
       this.next = car.tick + lv.every * 2;
     let pick = final[0];
-    // A mistake: the next best plan, if it isn't far worse.
-    if (lv.slip && final.length > 1 && this.rng() < lv.slip && final[1].score > final[0].score - 3e6) pick = final[1];
+    // A mistake: the next best plan, if it's an ordinary one (not one it knows ends in a wreck, a
+    // pit, or under a mover: those scores are a million or more down).
+    if (lv.slip && final.length > 1 && this.rng() < lv.slip && final[1].score > final[0].score - 1e6) pick = final[1];
     // Every way forward ends in a pit or a wreck, and there's no mover to wait for: it needs a
     // run-up. Back up and try again.
     const x = car.x;
@@ -439,14 +530,15 @@ export class CpuPilot {
       if (this.runUps >= 3) {
         this.plan = P(G_GAS);
         this.planAt = car.tick;
-        this.next = car.tick + 240;
+        this.next = car.tick + 120;
         return;
       }
-      // Back up, then go for it on full gas, without second thoughts.
+      // Back up, then go for it on full gas, and think again once it's moving (a jump can want
+      // less than full speed, and from a standstill it can't see that far).
       this.backUntil = car.tick + RUN_UP * (1 << this.runUps);
       this.plan = P(G_GAS);
       this.planAt = this.backUntil;
-      this.next = this.backUntil + 150;
+      this.next = this.backUntil + 60;
       return;
     }
     if (pick.plan !== this.plan) {

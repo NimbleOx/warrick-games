@@ -9,11 +9,17 @@ import { describe, expect, test } from "vitest";
 import { CpuPilot } from "../src/shared/ai";
 import { FINISH_GRACE, POINTS, TICK_HZ } from "../src/shared/constants";
 import { makePilot } from "../src/shared/pilot";
-import { EV_CHECKPOINT, EV_FINISH, EV_WRECK, startCar, stepCar, type Car } from "../src/shared/sim";
+import { EV_CHECKPOINT, EV_FINISH, EV_WRECK, IN_BRAKE, IN_GAS, startCar, stepCar, type Car } from "../src/shared/sim";
 import { STAGES, groundAt, type Stage } from "../src/shared/stages";
 import { pickStages } from "../src/worker/game";
 
 const LEVELS: CpuLevel[] = ["easy", "normal", "hard"];
+
+/**
+ * The driver who never lifts: gas on the ground, and in the air just enough lean to stay level.
+ * Speed should be a decision, so this one should come to grief on nearly every stage.
+ */
+const flatOut = { decide: (c: Car) => ((c.touch & 3) === 0 ? (c.a > 0.12 ? IN_BRAKE : c.a < -0.12 ? IN_GAS : 0) : IN_GAS) };
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 
 interface Run {
@@ -27,9 +33,9 @@ interface Run {
   inputs: number[];
 }
 
-function driveStage(stage: Stage, level: CpuLevel, seed: number, from?: Car, maxTicks = stage.capTicks): Run {
+function driveStage(stage: Stage, level: CpuLevel | "flat-out", seed: number, from?: Car, maxTicks = stage.capTicks): Run {
   const c = from ?? startCar(stage);
-  const p = new CpuPilot(level, seed);
+  const p = level === "flat-out" ? { ...flatOut, stats: { steps: 0 } } : new CpuPilot(level, seed);
   const legs: number[] = [];
   const inputs: number[] = [];
   let legAt = c.tick;
@@ -105,6 +111,16 @@ describe("CPU drivers", () => {
     }, 30_000);
   }
 
+  // Holding gas isn't enough: the hazards (crests before short shelves, low roofs, shut gates,
+  // drawbridges and lifts) catch a car that never lifts on all but the gentlest stages.
+  test("flat out, with the car kept level, finishes at most two stages without a wreck", () => {
+    const clean = STAGES.filter((stage) => {
+      const r = driveStage(stage, "flat-out", 0);
+      return r.time >= 0 && r.wrecks === 0;
+    }).map((s) => s.id);
+    expect(clean.length).toBeLessThanOrEqual(2);
+  }, 60_000);
+
   test("a CPU can't be trapped: dropped anywhere along a stage, it gets on or is put back", () => {
     // A sample here (every 1,500 units); the measurement scans every 300.
     for (const stage of STAGES) {
@@ -135,6 +151,13 @@ describe("CPU drivers", () => {
         "| Stage | CPU | Finished | Median time | Wrecks / run | Longest leg (median) | ms per game-second |",
         "| --- | --- | --- | --- | --- | --- | --- |",
       ];
+      // The flat-out driver has no luck in it: one run per stage.
+      const flat: string[] = ["| Stage | Flat out | Wrecks |", "| --- | --- | --- |"];
+      for (const stage of stages) {
+        const r = driveStage(stage, "flat-out", 0);
+        flat.push(`| ${stage.name} | ${r.time >= 0 ? `${(r.time / TICK_HZ).toFixed(1)} s` : "—"} | ${r.wrecks} |`);
+      }
+      console.log(`\nFlat out, the car kept level:\n${flat.join("\n")}\n`);
       let ms = 0;
       let ticks = 0;
       const cost: Record<string, [number, number]> = {};

@@ -214,5 +214,6 @@ describe("the car", () => {
   });
 });
 
-// Changed on purpose when Lift Off got a checkpoint before its lift (it splits a flat in two).
-const GOLDEN = "bcec17f1";
+// Changed on purpose when Lift Off got a checkpoint before its lift (it splits a flat in two), and
+// again when its drawbridge was hinged on the far side.
+const GOLDEN = "15bf8a09";

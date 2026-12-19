@@ -27,13 +27,17 @@ import { TICK_HZ } from "./constants";
  * - `["step", dy]`: a short, steep step up or down
  * - `["lift", len, rise, seconds]`: a pit with a platform that waits level with this side, rises
  *   by `rise` to the far ledge, waits, and comes back down, every `seconds`
- * - `["bridge", len, seconds]`: a pit with a drawbridge hinged on this side, which stays up for
- *   half the loop, swings down out of the way, and slowly back up, every `seconds`
+ * - `["bridge", len, seconds]`: a pit with a drawbridge hinged on the far side, which stays down
+ *   (across the pit) for half the loop, rises to stand up over the far edge, waits, and comes back
+ *   down, every `seconds`
  * - `["seesaw", len, tilt, seconds]`: a plank on a post over flat ground, tipping between
  *   `tilt` degrees down this side and down the far side, every `seconds`
  * - `["gate", len, seconds]`: flat ground with a gate hung over its middle, a bar that hangs down
  *   across the track (closed), swings up and forward out of the way (open), and back, every
- *   `seconds`; it waits shut for the first third of the loop
+ *   `seconds`; it waits shut for the first 45% of the loop
+ * - `["tunnel", len, height]`: a hump in the road (like `hill`) under a low roof that follows it
+ *   `TUNNEL` over the road: a car slow enough to keep its wheels down passes under; one fast
+ *   enough to take off over the top hits the roof with its own, and wrecks
  * - `["checkpoint"]`, `["finish"]`: the line where the car is
  */
 export type Piece =
@@ -48,6 +52,7 @@ export type Piece =
   | ["bridge", number, number]
   | ["seesaw", number, number, number]
   | ["gate", number, number]
+  | ["tunnel", number, number]
   | ["checkpoint"]
   | ["finish"];
 
@@ -78,7 +83,8 @@ export interface Seg {
   ny: number;
 }
 
-export type MoverKind = "lift" | "bridge" | "seesaw" | "gate";
+/** A `roof` never moves: it's a tunnel's roof, kept with the movers because it isn't ground. */
+export type MoverKind = "lift" | "bridge" | "seesaw" | "gate" | "roof";
 
 /** A kinematic mover: an outline about a pivot, posed by keyframes on the stage clock. */
 export interface Mover {
@@ -136,9 +142,15 @@ const FLOOR = -1800;
 const CLEAR = 8;
 /** Thickness of platforms, planks and bridges. */
 const PLANK = 18;
-/** A gate's bar: how long, and how far its foot hangs over the ground when shut. */
-const GATE = 140;
-const GATE_GAP = 10;
+/**
+ * A gate's bar: how long, and how far its foot hangs over the ground when shut: above a car's
+ * bonnet (48) and below its roof (59–71), so a car that meets it shut hits it with the roof.
+ */
+const GATE = 98;
+const GATE_GAP = 52;
+/** A tunnel's roof: how far over the road its underside is (a car's roof is about 71 up), and how thick. */
+const TUNNEL = 100;
+const TUNNEL_THICK = 60;
 
 // ---------------------------------------------------------------------------------------------
 // Building.
@@ -263,14 +275,16 @@ export function buildStage(def: StageDef, index: number): Stage {
         const x0 = x;
         const y0 = y;
         pit(len, 0);
-        // Up (across the pit) for half the loop, a quick swing down, a wait, and slowly back up
-        // (a quick swing up flings anything on it into the sky).
+        // Hinged on the far side: down (across the pit) for half the loop, then its near end
+        // rises, slowly, to stand up over the far edge, waits, and comes back down. Raised, the
+        // pit is open and the bridge is a wall beyond it; a car on it as it rises rolls off forwards.
         movers.push(
-          mover("bridge", x0 + CLEAR, y0, plank(0, len - 2 * CLEAR), [
+          mover("bridge", x0 + len - CLEAR, y0, plank(-(len - 2 * CLEAR), 0), [
             [0, 0, 0, 0],
-            [secs * 0.5, 0, 0, 0],
-            [secs * 0.6, 0, 0, -85],
-            [secs * 0.75, 0, 0, -85],
+            [secs * 0.45, 0, 0, 0],
+            [secs * 0.65, 0, 0, -85],
+            [secs * 0.8, 0, 0, -85],
+            [secs * 0.95, 0, 0, 0],
             [secs, 0, 0, 0],
           ]),
         );
@@ -308,8 +322,8 @@ export function buildStage(def: StageDef, index: number): Stage {
         // Hung from its top; turning it +90° swings the foot up and forward, out of the way.
         const keys: [number, number, number, number][] = [
           [0, 0, 0, 0],
-          [secs * 0.35, 0, 0, 0],
-          [secs * 0.5, 0, 0, 90],
+          [secs * 0.45, 0, 0, 0],
+          [secs * 0.58, 0, 0, 90],
           [secs * 0.85, 0, 0, 90],
           [secs, 0, 0, 0],
         ];
@@ -321,6 +335,28 @@ export function buildStage(def: StageDef, index: number): Stage {
             [-PLANK / 2, 0, PLANK / 2, 0, PLANK / 2, -GATE, -PLANK / 2, -GATE],
             keys,
           ),
+        );
+        break;
+      }
+      case "tunnel": {
+        const [, len, h] = piece;
+        const x0 = x;
+        const y0 = y;
+        const hump = (u: number) => (h * (1 - dcos(2 * PI * u))) / 2;
+        curve(len, hump);
+        // The roof, about its middle: along the top left to right, down, back along the
+        // underside (the hump, TUNNEL higher), and up: clockwise.
+        const px = x0 + len / 2;
+        const py = y0 + h + TUNNEL;
+        const top = TUNNEL_THICK;
+        const n = Math.max(2, Math.round(len / 40));
+        const shape = [-len / 2, top, len / 2, top];
+        for (let i = n; i >= 0; i--) shape.push((len * i) / n - len / 2, y0 + hump(i / n) + TUNNEL - py);
+        movers.push(
+          mover("roof", px, py, shape, [
+            [0, 0, 0, 0],
+            [1, 0, 0, 0],
+          ]),
         );
         break;
       }
@@ -396,6 +432,7 @@ export function groundAt(stage: Stage, x: number): number {
 
 export const STAGE_DEFS: StageDef[] = [
   {
+    // Hills, bumps and a dip: nothing to catch a car on full gas. The one stage that's all speed.
     id: "rolling-start",
     name: "Rolling Start",
     difficulty: 1,
@@ -426,13 +463,25 @@ export const STAGE_DEFS: StageDef[] = [
       ["bumps", 1200, 30, 4],
       ["flat", 400],
       ["hill", 1200, 200],
+      ["flat", 400],
+      ["checkpoint"],
+      ["flat", 300],
+      ["hill", 1000, -120],
+      ["flat", 300],
+      ["kicker", 300, 60],
+      ["slope", 500, -60],
+      ["flat", 300],
+      ["hill", 1400, 180],
+      ["flat", 300],
+      ["bumps", 800, 24, 3],
       ["flat", 600],
       ["finish"],
     ],
   },
   {
     // Whoops: rows of bumps, small and quick, then big rollers that throw the car up. Gas over
-    // the small ones, ease off over the big ones, and keep the nose level between.
+    // the small ones, ease off over the big ones, and keep the nose level between. Twice a crest
+    // comes just before a short shelf and a pit: too fast over it and the car flies past the shelf.
     id: "washboard",
     name: "Washboard",
     difficulty: 1,
@@ -455,23 +504,35 @@ export const STAGE_DEFS: StageDef[] = [
       ["flat", 300],
       ["bumps", 2000, 50, 4],
       ["flat", 300],
-      ["kicker", 300, 60],
-      ["slope", 500, -60],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 400],
+      ["slope", 600, 230],
+      ["flat", 300],
+      ["checkpoint"],
       ["flat", 300],
       ["bumps", 1200, 20, 6],
-      ["flat", 600],
-      ["checkpoint"],
       ["flat", 300],
       ["bumps", 1400, 40, 5],
       ["flat", 300],
-      ["hill", 1200, -120],
-      ["flat", 500],
+      ["checkpoint"],
+      ["flat", 600],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 600],
       ["finish"],
     ],
   },
   {
     // Climbs: steep ramps and hills that need a run at them. Too slow and the car rolls back
-    // (or, on full gas, rears up and over): carry speed out of each dip into the next climb.
+    // (or, on full gas, rears up and over): carry speed out of each dip into the next climb. But
+    // over the top of each a crest drops to a short shelf before a pit: lift off for it.
     id: "steep-street",
     name: "Steep Street",
     difficulty: 1,
@@ -487,32 +548,47 @@ export const STAGE_DEFS: StageDef[] = [
       ["checkpoint"],
       ["flat", 600],
       ["slope", 500, 300],
-      ["flat", 400],
-      ["slope", 800, -300],
       ["flat", 200],
-      ["hill", 1600, -300],
-      ["slope", 450, 260],
+      ["checkpoint"],
+      ["flat", 300],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
       ["flat", 400],
       ["checkpoint"],
-      ["flat", 600],
+      ["flat", 300],
       ["slope", 600, 250],
       ["flat", 160],
       ["slope", 500, 260],
       ["flat", 500],
-      ["slope", 1400, -510],
-      ["flat", 700],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 400],
       ["checkpoint"],
       ["flat", 500],
       ["hill", 1200, 380],
       ["flat", 300],
       ["slope", 500, 280],
+      ["flat", 300],
+      ["checkpoint"],
       ["flat", 400],
-      ["slope", 900, -280],
-      ["flat", 500],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 600],
       ["finish"],
     ],
   },
   {
+    // Kickers over pits, a seesaw and steps, then two doubles: a kicker onto a short shelf and
+    // another kicker straight off it. A middling speed hops both; flat out overshoots the shelf.
     id: "gap-year",
     name: "Gap Year",
     difficulty: 2,
@@ -538,16 +614,29 @@ export const STAGE_DEFS: StageDef[] = [
       ["step", 20],
       ["flat", 300],
       ["step", 20],
-      ["flat", 400],
-      ["flat", 200],
+      ["flat", 600],
       ["checkpoint"],
       ["flat", 1100],
       ["kicker", 500, 150],
       ["gap", 620, -60],
       ["slope", 700, -200],
-      ["flat", 300],
-      ["hill", 900, -160],
+      ["flat", 400],
+      ["checkpoint"],
+      ["flat", 1300],
+      ["kicker", 260, 90],
+      ["gap", 240, 0],
+      ["flat", 150],
+      ["kicker", 180, 50],
+      ["gap", 300, -100],
       ["flat", 500],
+      ["checkpoint"],
+      ["flat", 1300],
+      ["kicker", 300, 100],
+      ["gap", 260, 0],
+      ["flat", 200],
+      ["kicker", 180, 50],
+      ["gap", 320, -120],
+      ["flat", 700],
       ["finish"],
     ],
   },
@@ -590,75 +679,65 @@ export const STAGE_DEFS: StageDef[] = [
       ["hill", 800, 120],
       ["flat", 300],
       ["seesaw", 600, 14, 3.4],
-      ["flat", 300],
+      ["flat", 200],
+      ["checkpoint"],
+      ["flat", 250],
       ["seesaw", 700, 16, 4.2],
       ["flat", 600],
       ["finish"],
     ],
   },
   {
-    // Drops: ledges down onto shelves, and kickers off them over pits to lower ground. Each drop
-    // unsettles the car just before a jump, so it pays to land it and settle before the kicker.
-    // Climbs between the drops win the height back.
+    // Crests: a dip, then a hump, then a short shelf with a kicker over a pit. Come over the hump
+    // too fast and the car flies past the shelf into the pit; at a middling speed it lands on
+    // the shelf and hops the pit. Climbs between them win the height back.
     id: "brake-check",
     name: "Brake Check",
     difficulty: 2,
     cap: 85,
     track: [
-      ["flat", 1200],
-      ["step", -220],
-      ["flat", 500],
-      ["kicker", 260, 70],
-      ["gap", 360, -150],
-      ["flat", 600],
-      ["checkpoint"],
-      ["flat", 500],
-      ["slope", 400, 120],
-      ["flat", 200],
-      ["step", -300],
-      ["flat", 450],
-      ["gap", 300, -200],
-      ["flat", 700],
-      ["checkpoint"],
+      ["flat", 1300],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 400],
+      ["slope", 600, 230],
       ["flat", 300],
-      ["slope", 900, 400],
-      ["flat", 300],
-      ["hill", 900, 120],
-      ["flat", 300],
-      ["slope", 700, -250],
-      ["flat", 200],
-      ["step", -200],
-      ["flat", 550],
-      ["kicker", 300, 80],
-      ["gap", 400, -100],
-      ["slope", 500, -100],
-      ["flat", 500],
       ["checkpoint"],
       ["flat", 400],
-      ["slope", 1000, 450],
-      ["flat", 500],
-      ["step", -260],
-      ["flat", 420],
-      ["step", -200],
-      ["flat", 500],
-      ["hill", 900, 120],
-      ["flat", 500],
-      ["checkpoint"],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 400],
+      ["slope", 600, 230],
       ["flat", 300],
-      ["slope", 1000, 500],
-      ["flat", 600],
-      ["kicker", 300, 80],
-      ["gap", 320, -260],
-      ["flat", 420],
-      ["step", -240],
-      ["flat", 520],
-      ["kicker", 280, 70],
-      ["gap", 380, -120],
+      ["checkpoint"],
+      ["flat", 500],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
+      ["flat", 400],
+      ["slope", 600, 230],
+      ["flat", 300],
+      ["checkpoint"],
+      ["flat", 400],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
       ["flat", 700],
       ["finish"],
     ],
   },
   {
+    // A lift, a drawbridge, a seesaw and two gaps.
     id: "lift-off",
     name: "Lift Off",
     difficulty: 2,
@@ -674,7 +753,7 @@ export const STAGE_DEFS: StageDef[] = [
       ["checkpoint"],
       ["flat", 300],
       ["slope", 500, -120],
-      ["flat", 300],
+      ["flat", 450],
       ["bridge", 420, 5],
       ["flat", 500],
       ["checkpoint"],
@@ -720,15 +799,15 @@ export const STAGE_DEFS: StageDef[] = [
       ["checkpoint"],
       ["flat", 300],
       ["slope", 600, -150],
-      ["flat", 300],
+      ["flat", 600],
       ["bridge", 500, 4.5],
       ["flat", 400],
       ["kicker", 350, 90],
       ["gap", 400, -90],
       ["flat", 500],
       ["checkpoint"],
-      ["flat", 300],
-      ["bridge", 420, 3],
+      ["flat", 600],
+      ["bridge", 420, 3.4],
       ["flat", 150],
       ["checkpoint"],
       ["flat", 300],
@@ -737,13 +816,13 @@ export const STAGE_DEFS: StageDef[] = [
       ["checkpoint"],
       ["flat", 300],
       ["hill", 900, -140],
-      ["flat", 300],
+      ["flat", 600],
       ["bridge", 460, 3.8],
       ["flat", 250],
       ["checkpoint"],
       ["flat", 250],
       ["hill", 800, 140],
-      ["flat", 300],
+      ["flat", 600],
       ["bridge", 400, 4.6],
       ["flat", 700],
       ["finish"],
@@ -786,6 +865,7 @@ export const STAGE_DEFS: StageDef[] = [
       ["checkpoint"],
       ["flat", 300],
       ["slope", 700, -200],
+      ["flat", 800],
       ["gate", 300, 2.8],
       ["flat", 300],
       ["kicker", 360, 90],
@@ -831,14 +911,17 @@ export const STAGE_DEFS: StageDef[] = [
       ["kicker", 380, 110],
       ["gap", 460, -60],
       ["flat", 300],
+      ["checkpoint"],
+      ["flat", 400],
       ["lift", 360, 180, 4],
       ["flat", 800],
       ["finish"],
     ],
   },
   {
-    // Long jumps: kickers over pits, bigger as it goes, landings lower, level and higher. The
-    // last one lands uphill: only a full-speed run makes it.
+    // Long jumps: kickers over pits, bigger as it goes, landings lower, level and higher, and two
+    // crests before short shelves. A low roof just before the biggest jump: through it slowly,
+    // then a long run-up to the kicker.
     id: "canyon-hop",
     name: "Canyon Hop",
     difficulty: 3,
@@ -859,22 +942,27 @@ export const STAGE_DEFS: StageDef[] = [
       ["slope", 600, -120],
       ["flat", 400],
       ["checkpoint"],
-      ["flat", 1000],
-      ["kicker", 420, 120],
-      ["gap", 560, 0],
-      ["flat", 300],
-      ["slope", 600, -200],
+      ["flat", 600],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
       ["flat", 500],
       ["checkpoint"],
-      ["flat", 1200],
+      ["flat", 300],
+      ["tunnel", 900, 120],
+      ["flat", 1800],
       ["kicker", 500, 160],
       ["gap", 520, 40],
       ["flat", 800],
       ["checkpoint"],
-      ["flat", 1000],
-      ["kicker", 400, 110],
-      ["gap", 480, -180],
-      ["slope", 500, -100],
+      ["flat", 600],
+      ["slope", 700, -150],
+      ["hill", 700, 170],
+      ["flat", 150],
+      ["kicker", 160, 40],
+      ["gap", 260, -120],
       ["flat", 300],
       ["hill", 900, 160],
       ["flat", 400],

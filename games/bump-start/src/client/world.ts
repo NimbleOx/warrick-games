@@ -374,13 +374,9 @@ function buildMover(m: Mover, th: Theme, hazard: THREE.Texture): MoverView {
  * out over the lane to the axle. The data has no support, so this is scenery only; it stays
  * behind the lane, off the flat ground the car drives.
  */
-function gantry(m: Mover, th: Theme): THREE.Group {
+function gantry(m: Mover, th: Theme, ground: number): THREE.Group {
   const g = new THREE.Group();
   const metal = new THREE.MeshLambertMaterial({ color: th.metal });
-  // The bar hangs from the pivot; its foot is the lowest point of the shape, and the ground is just below that.
-  let foot = 0;
-  for (let i = 1; i < m.shape.length; i += 2) foot = Math.min(foot, m.shape[i]);
-  const ground = m.py + foot - 12;
   const top = m.py + 26;
   const backZ = -(LANE + 40);
   const post = new THREE.Mesh(new THREE.BoxGeometry(16, top - ground, 16), metal);
@@ -399,6 +395,32 @@ function gantry(m: Mover, th: Theme): THREE.Group {
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(7, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffcf3f" }));
   lamp.position.set(m.px, top + 6, backZ);
   g.add(lamp);
+  return g;
+}
+
+/**
+ * What holds a tunnel's roof up: a post at each end, behind the lane, from the ground to the roof's
+ * top. Scenery only, like a gate's gantry.
+ */
+function roofPosts(m: Mover, th: Theme, stage: Stage): THREE.Group {
+  const g = new THREE.Group();
+  const metal = new THREE.MeshLambertMaterial({ color: th.metal });
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let top = -Infinity;
+  for (let i = 0; i < m.shape.length; i += 2) {
+    x0 = Math.min(x0, m.shape[i]);
+    x1 = Math.max(x1, m.shape[i]);
+    top = Math.max(top, m.shape[i + 1]);
+  }
+  const backZ = -(LANE + 30);
+  for (const x of [m.px + x0 + 12, m.px + x1 - 12]) {
+    const ground = groundAt(stage, x);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(20, m.py + top - ground, 20), metal);
+    post.position.set(x, (m.py + top + ground) / 2, backZ);
+    post.castShadow = true;
+    g.add(post);
+  }
   return g;
 }
 
@@ -892,7 +914,8 @@ export class StageWorld {
         fulcrum.rotation.x = Math.PI / 2;
         fulcrum.position.set(m.px, m.py - 12, 0);
         this.root.add(fulcrum);
-      } else if (m.kind === "gate") this.root.add(gantry(m, this.theme));
+      } else if (m.kind === "gate") this.root.add(gantry(m, this.theme, groundAt(stage, m.px)));
+      else if (m.kind === "roof") this.root.add(roofPosts(m, this.theme, stage));
     }
     this.gates = buildGates(stage, this.theme, this.root);
     this.clouds = buildScenery(stage, this.theme, this.root, rng, (seed % 13) * 0.7);

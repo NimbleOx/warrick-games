@@ -4,7 +4,7 @@ A multiplayer, browser-based side-on stunt-driving game for up to 8 players. Eve
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object.
 
-**Status: in development.** The sim, the stages, the room and the match flow are done; so are twelve stages and CPU drivers (easy, normal, hard); and so is the screen, drawn in 3D with three.js in the Studio look. It isn't deployed yet.
+**Status: live** at https://warrick.games/bump-start/.
 
 ## Playing
 

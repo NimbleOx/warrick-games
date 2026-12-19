@@ -114,6 +114,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/bump-start", "--", "--port", "5191", "--strictPort"],
       "port": 5191
+    },
+    {
+      "name": "fender-bender",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/fender-bender", "--", "--port", "5192", "--strictPort"],
+      "port": 5192
     }
   ]
 }

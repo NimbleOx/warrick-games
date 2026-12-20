@@ -180,6 +180,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/depth-charge", "--", "--port", "5207", "--strictPort"],
       "port": 5207
+    },
+    {
+      "name": "slippery-slope",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/slippery-slope", "--", "--port", "5204", "--strictPort"],
+      "port": 5204
     }
   ]
 }

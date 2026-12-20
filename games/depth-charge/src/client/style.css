@@ -1,0 +1,852 @@
+@import "@warrick/kit/style.css";
+
+/* Depth Charge's colours: a sonar room. Deep navy water, phosphor green, amber for hits. */
+:root {
+  --bg: #041019;
+  --panel: #08202c;
+  --panel-2: #0c2a38;
+  --line: #123a48;
+  --line-2: #1d5462;
+  --text: #dff7ee;
+  --muted: #7fa8a4;
+  --field: #03141e;
+  --btn-hover: #103545;
+  --placeholder: #4c7676;
+  --card: rgb(4 16 25 / 0.84);
+  --tag: #0f3340;
+  --tag-host: #4a3410;
+  --tag-you: #0f3d2c;
+  --accent: #3cf0a0;
+  --accent-2: #ffb547;
+  --accent-edge: #a8ffd6;
+  --accent-ink: #032018;
+  --accent-hi: #72f7bb;
+  --accent-hi-edge: #d6ffee;
+  --logo: #8dffcf;
+  --logo-shade: #1f8f66;
+  --logo-deep: #0b3a2c;
+  --logo-glow: rgb(60 240 160 / 0.35);
+  --code-shade: #1f8f66;
+
+  /* The game's own. */
+  --water: #06202d;
+  --water-deep: #031520;
+  --gridline: rgb(60 240 160 / 0.13);
+  --phosphor: #3cf0a0;
+  --amber: #ffb547;
+  --ember: #ff6a3d;
+  --hull: #5d7f8a;
+  --hull-edge: #a9c8cf;
+}
+
+/* ------------------------------------------------------------ game */
+
+.screen-game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-topbar {
+  padding: 6px 16px;
+}
+
+.game-layout {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 14px;
+  padding: 10px 16px 16px;
+  align-items: start;
+}
+
+.sea-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.side-col {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.side-col .log {
+  height: 340px;
+}
+
+.watchers {
+  margin: 8px 0 0;
+}
+
+/* ------------------------------------------------------------ status */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+
+.status {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.status.mine {
+  color: var(--phosphor);
+  font-weight: 600;
+}
+
+.clock {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--phosphor);
+  padding: 4px 8px;
+  border: 2px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+
+.clock.low {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.hint-line {
+  margin: 0;
+  min-height: 1.45em;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.hint-line.bad {
+  color: var(--danger);
+}
+
+.hint-line.hit {
+  color: var(--amber);
+}
+
+/* ------------------------------------------------------------ the two grids */
+
+.switch {
+  display: none;
+}
+
+.boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+/* Placing your own fleet: one grid, in the middle. */
+.sea-col[data-phase="placing"][data-role="player"] .boards {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.pane {
+  min-width: 0;
+  width: 100%;
+  max-width: min(480px, calc(100dvh - 210px));
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  min-width: 0;
+}
+
+.pane-head h2 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--logo);
+  white-space: nowrap;
+}
+
+.pane-head .who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+}
+
+.pane-head .pname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-ok {
+  background: var(--tag-you);
+  color: var(--phosphor);
+}
+
+.tag-fire {
+  background: #4a2a0c;
+  color: var(--amber);
+}
+
+.pane.under-fire .sea {
+  border-color: var(--line-2);
+  box-shadow:
+    0 0 0 1px rgb(255 181 71 / 0.25),
+    0 0 24px rgb(60 240 160 / 0.08);
+}
+
+/* A grid: the letters above, the numbers down the left, and the sea. */
+.grid {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-rows: 18px auto;
+  width: 100%;
+}
+
+.cols,
+.rows {
+  display: grid;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.cols {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-items: end;
+  text-align: center;
+  padding-bottom: 2px;
+}
+
+.rows {
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  align-items: center;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.sea {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(60 240 160 / 0.06) 0 30%, transparent 70%),
+    linear-gradient(180deg, var(--water), var(--water-deep));
+}
+
+/* A sweep goes round under the squares, slowly: just to make the water feel alive. */
+.sea::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, rgb(60 240 160 / 0.12), transparent 18%, transparent);
+  animation: sweep 7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The squares sit over the hulls, clear, so the shot marks show on top of a ship. */
+.cell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 0.5px var(--gridline);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: -2px;
+  z-index: 6;
+}
+
+.sea.aiming .cell.open {
+  cursor: crosshair;
+}
+
+.sea.aiming .cell.open:hover {
+  background: rgb(60 240 160 / 0.16);
+}
+
+.cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+}
+
+/* A miss: a small ring. */
+.cell.miss::after {
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  border: 2px solid rgb(180 230 220 / 0.55);
+}
+
+/* A hit: an amber blot. */
+.cell.hit::after {
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0 18%, var(--amber) 34%, rgb(255 106 61 / 0.7) 70%, transparent 72%);
+  box-shadow: 0 0 10px rgb(255 181 71 / 0.6);
+}
+
+.cell.hit.sunk::after {
+  width: 40%;
+  height: 40%;
+  background: radial-gradient(circle, var(--amber) 0 30%, var(--ember) 60%, transparent 64%);
+  box-shadow: none;
+}
+
+/* On its way: a pulsing crosshair, neither hit nor miss yet. */
+.cell.pending::after {
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 2px dashed var(--phosphor);
+  animation: pending 0.9s linear infinite;
+}
+
+@keyframes pending {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ------------------------------------------------------------ hulls */
+
+.hull {
+  position: relative;
+  z-index: 1;
+  margin: 12%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #6f939d, var(--hull) 55%, #3f5c66);
+  border: 2px solid var(--hull-edge);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A plain hull: square at the stern, round at the bow. */
+.hull.across {
+  margin: 5px 3px;
+  border-radius: 4px 999px 999px 4px;
+}
+
+.hull.down {
+  margin: 3px 5px;
+  border-radius: 4px 4px 999px 999px;
+  background: linear-gradient(90deg, #6f939d, var(--hull) 55%, #3f5c66);
+}
+
+.hull-name {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgb(3 20 30 / 0.85);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hull.down .hull-name {
+  writing-mode: vertical-rl;
+}
+
+.hull.len-2 .hull-name {
+  display: none;
+}
+
+/* In the battle the shot marks sit on the hulls, so the names go: the roster under the grid has them. */
+#sea-col:not([data-phase="placing"]) .hull:not(.ghost) .hull-name {
+  display: none;
+}
+
+/* Placing: the hulls take the pointer and sit over the squares. */
+.sea.placing {
+  touch-action: none;
+}
+
+.sea.placing .hull {
+  z-index: 3;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sea.placing .hull:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
+.hull.lift {
+  z-index: 5 !important;
+  cursor: grabbing;
+  border-color: var(--phosphor);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.55);
+}
+
+.hull.bad {
+  border-color: var(--danger);
+  background: repeating-linear-gradient(45deg, rgb(255 77 94 / 0.55) 0 6px, rgb(120 30 40 / 0.6) 6px 12px);
+}
+
+.hull.locked {
+  border-color: var(--phosphor);
+}
+
+.hull.sunk {
+  border-color: var(--ember);
+  background: linear-gradient(180deg, #4a2a20, #2a1812);
+}
+
+.hull.sunk .hull-name {
+  color: rgb(255 181 71 / 0.85);
+}
+
+/* At the end, the ships nobody found: outlines. */
+.hull.ghost {
+  background: rgb(169 200 207 / 0.08);
+  border: 2px dashed var(--hull-edge);
+}
+
+.hull.ghost .hull-name {
+  color: var(--hull-edge);
+}
+
+/* ------------------------------------------------------------ shot effects */
+
+.fx {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.fx::before,
+.fx::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+}
+
+/* A miss: rings ripple out. */
+.fx-miss::before,
+.fx-miss::after {
+  width: 260%;
+  height: 260%;
+  border: 2px solid rgb(180 240 225 / 0.9);
+  animation: ripple 1s ease-out forwards;
+}
+
+.fx-miss::after {
+  animation-delay: 0.18s;
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* A hit: an amber burst. */
+.fx-hit::before {
+  width: 300%;
+  height: 300%;
+  background: radial-gradient(circle, #fff6d0 0 12%, var(--amber) 28%, rgb(255 106 61 / 0.6) 48%, transparent 66%);
+  animation: burst 0.9s ease-out forwards;
+}
+
+.fx-sunk::before {
+  width: 600%;
+  height: 600%;
+  background: radial-gradient(
+    circle,
+    #fff6d0 0 8%,
+    var(--amber) 20%,
+    var(--ember) 40%,
+    rgb(255 106 61 / 0.25) 56%,
+    transparent 66%
+  );
+  animation: burst 1.3s ease-out forwards;
+}
+
+.fx-sunk::after {
+  width: 700%;
+  height: 700%;
+  border: 3px solid rgb(255 181 71 / 0.8);
+  animation: ripple 1.3s ease-out 0.1s forwards;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* The name of a ship that went down, across the middle of its grid for a moment. */
+.caption {
+  grid-area: 1 / 1 / -1 / -1;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: caption 1.8s ease-out forwards;
+}
+
+.caption span {
+  padding: 10px 16px;
+  background: rgb(4 16 25 / 0.88);
+  border: 2px solid var(--amber);
+  border-radius: 6px;
+  font-family: var(--pixel);
+  font-size: clamp(10px, 2.6vw, 14px);
+  line-height: 1.5;
+  color: var(--amber);
+  text-align: center;
+}
+
+@keyframes caption {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ the fleet roster */
+
+.roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+
+.sea-col[data-phase="placing"] .roster {
+  display: none;
+}
+
+.roster li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.pip {
+  width: 7px;
+  height: 9px;
+  background: var(--hull);
+  border-radius: 1px;
+}
+
+.pip:last-child {
+  border-radius: 1px 5px 5px 1px;
+}
+
+.pip.hit {
+  background: var(--amber);
+}
+
+.roster li.down .rname {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.roster li.down .pip {
+  background: var(--ember);
+}
+
+/* ------------------------------------------------------------ placing */
+
+.place-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: min(480px, calc(100dvh - 210px));
+  align-self: center;
+}
+
+.place-tools .btn {
+  min-width: 96px;
+}
+
+.other-status {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.other-status.ok {
+  color: var(--phosphor);
+}
+
+.keys-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  margin: 0 1px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------ results */
+
+.modal-foot .spacer {
+  flex: 1;
+}
+
+.standings td:nth-child(n + 2) {
+  font-variant-numeric: tabular-nums;
+}
+
+.pcell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 980px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-col .log {
+    height: 200px;
+  }
+}
+
+/* A phone: one grid at a time, edge to edge, with a switch above it. */
+@media (max-width: 700px) {
+  .game-layout {
+    padding: 6px 4px 16px;
+    gap: 10px;
+  }
+
+  .topbar {
+    padding: 6px 8px;
+  }
+
+  .status-bar {
+    padding: 0 6px;
+  }
+
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .sea-col[data-phase="placing"][data-role="player"] .switch {
+    display: none;
+  }
+
+  .switch-tab {
+    display: grid;
+    gap: 1px;
+    padding: 6px 8px;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .switch-tab.on {
+    border-color: var(--phosphor);
+    background: var(--panel-2);
+  }
+
+  .tab-name {
+    font-family: var(--pixel);
+    font-size: 9px;
+    color: var(--logo);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tab-sum {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .boards[data-pane="0"] #pane-1,
+  .boards[data-pane="1"] #pane-0 {
+    display: none;
+  }
+
+  .pane,
+  .place-tools {
+    max-width: none;
+  }
+
+  .pane-head {
+    padding: 0 4px;
+  }
+
+  /* The switch above already says which grid this is, so the room goes to the name. */
+  .pane-head:has(.pname) h2 {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: 14px minmax(0, 1fr);
+    grid-template-rows: 15px auto;
+  }
+
+  .cols,
+  .rows {
+    font-size: 10px;
+  }
+
+  .rows {
+    padding-right: 2px;
+  }
+
+  .roster {
+    padding: 0 4px;
+    gap: 3px 9px;
+    font-size: 11px;
+  }
+
+  .place-tools {
+    padding: 0 4px;
+  }
+
+  .keys-hint {
+    display: none;
+  }
+
+  .modal-foot {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea::before,
+  .cell.pending::after {
+    animation: none;
+  }
+
+  .fx::before,
+  .fx::after {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+
+  .fx-hit::before,
+  .fx-sunk::before {
+    animation: none;
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
+  .caption {
+    animation: none;
+  }
+}

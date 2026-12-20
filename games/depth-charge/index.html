@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Depth Charge</title>
+    <meta name="description" content="Hide your fleet, hunt theirs. A Battleships-style game for two, or you against the CPU. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Depth Charge" />
+    <meta property="og:description" content="Hide your fleet, hunt theirs. A Battleships-style game for two, or you against the CPU. No accounts — create a game and share the code." />
+    <meta property="og:url" content="https://warrick.games/depth-charge/" />
+    <meta property="og:image" content="https://warrick.games/depth-charge/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Depth Charge: two sonar grids, hunting a hidden fleet square by square, after Battleships." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#041019" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">DEPTH CHARGE <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="sea-col" id="sea-col" data-phase="placing">
+          <div class="status-bar">
+            <p class="status" id="status" role="status"></p>
+            <span class="clock" id="clock" aria-label="Time left"></span>
+            <button class="btn btn-small" id="show-results" hidden>Results</button>
+          </div>
+
+          <!-- On a phone only one grid shows: this flips between them. -->
+          <div class="switch" id="switch" role="tablist" aria-label="Which grid to show">
+            <button type="button" role="tab" class="switch-tab" id="switch-0" data-pane="0"></button>
+            <button type="button" role="tab" class="switch-tab" id="switch-1" data-pane="1"></button>
+          </div>
+
+          <div class="boards" id="boards" data-pane="0">
+            <section class="pane" id="pane-0" aria-labelledby="pane-head-0">
+              <header class="pane-head" id="pane-head-0"></header>
+              <div id="grid-0"></div>
+              <ul class="roster" id="roster-0"></ul>
+            </section>
+            <section class="pane" id="pane-1" aria-labelledby="pane-head-1">
+              <header class="pane-head" id="pane-head-1"></header>
+              <div id="grid-1"></div>
+              <ul class="roster" id="roster-1"></ul>
+            </section>
+          </div>
+
+          <p class="hint-line" id="hint" aria-live="polite"></p>
+
+          <div class="place-tools" id="place-tools">
+            <button type="button" class="btn" id="shuffle" title="Deal a new random fleet">Shuffle</button>
+            <span class="other-status" id="other-status"></span>
+            <button type="button" class="btn btn-primary" id="ready">Ready</button>
+          </div>
+          <p class="keys-hint" id="keys-hint">
+            With a keyboard: Tab to a ship, the arrow keys move it and <kbd>R</kbd> turns it
+          </p>
+        </div>
+
+        <aside class="side-col">
+          <div class="panel chat-panel">
+            <div class="panel-head"><h2>Radio</h2></div>
+            <ol class="log" data-log></ol>
+            <form class="chat-form" data-chat>
+              <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Say something…" aria-label="Chat message" />
+            </form>
+            <p class="muted small watchers" id="watchers" hidden></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Results -->
+      <div class="modal-back" id="gameover" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="results-title">Game over</h2>
+          <p class="winner-line" id="gameover-winner"></p>
+          <table class="standings">
+            <thead>
+              <tr><th>Player</th><th>Shots</th><th>Hits</th><th>Accuracy</th><th>Sunk</th></tr>
+            </thead>
+            <tbody id="gameover-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="gameover-board">See the board</button>
+            <span class="spacer"></span>
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button id="gameover-lobby" class="btn" data-action="lobby">Back to lobby</button>
+            <button id="gameover-again" class="btn btn-primary">Play again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

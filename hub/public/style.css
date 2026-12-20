@@ -82,6 +82,93 @@ a:focus-visible {
   font-size: 14px;
 }
 
+/* ------------------------------------------------------------ section nav */
+
+/* One link per section, in a bar that stays at the top of the screen as the page scrolls. */
+.tier-nav {
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 10;
+  width: min(940px, 100%);
+  margin-bottom: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--panel);
+  border: 2px solid var(--line-2);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.tier-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 5px;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.tier-nav a + a {
+  border-left: 1px solid var(--line);
+}
+
+.tier-nav a:first-child {
+  border-bottom-left-radius: 4px;
+}
+
+.tier-nav a:last-child {
+  border-bottom-right-radius: 4px;
+}
+
+.tier-nav a:hover,
+.tier-nav a[aria-current] {
+  background: var(--panel-2);
+}
+
+.tier-nav a[aria-current] {
+  border-bottom-color: var(--accent);
+}
+
+.tier-nav .to-studio[aria-current] {
+  border-bottom-color: #f09a8a;
+}
+
+.tier-nav a:focus-visible {
+  outline-offset: -5px;
+}
+
+/* Each name is set as its section's heading is. */
+.tier-name {
+  line-height: 24px;
+  font-family: var(--pixel);
+  font-size: clamp(9px, 2.9vw, 11px);
+  color: var(--accent-2);
+  text-shadow: 1px 1px 0 #e2401c;
+}
+
+.to-studio .tier-name {
+  font-family: var(--studio);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffd9a0, #f09a8a 55%, #b3a5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* The page's script fills this in, so it keeps its line while empty. */
+.tier-count {
+  min-height: 16px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
 /* ------------------------------------------------------------ tiers */
 
 .tier {
@@ -105,6 +192,8 @@ a:focus-visible {
 .tier-head h2 {
   margin: 0;
   font-weight: 400;
+  /* The nav's links scroll to these, which must stop clear of the nav. */
+  scroll-margin-top: 92px;
 }
 
 .tier-head p {
@@ -134,22 +223,27 @@ a:focus-visible {
 
 /* ------------------------------------------------------------ studio cards */
 
-/* One wide card per row, led by a 16:9 picture of the game. */
+/* Two cards to a row (one on a narrow screen), each led by a 16:9 picture of the game. */
 .studio-games {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+/* Cards in a row are the same height, whatever the length of their text. */
+.studio-games > li {
+  display: grid;
 }
 
 .studio-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 28px;
-  padding: 14px 28px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 12px 20px;
   background: linear-gradient(135deg, #1c2140, #131729 60%);
   border: 1px solid #343c66;
   border-radius: 18px;
@@ -171,6 +265,13 @@ a:focus-visible {
   background: #1b2a5c;
 }
 
+.studio-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+}
+
 .studio-kind {
   margin: 0 0 6px;
   font-size: 12px;
@@ -182,7 +283,7 @@ a:focus-visible {
 
 .studio-card h2 {
   margin: 0 0 10px;
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -192,13 +293,15 @@ a:focus-visible {
 .studio-blurb {
   margin: 0 0 20px;
   color: #b4bad8;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
+/* At the foot of the card, so a row's buttons line up. */
 .studio-card .actions {
   grid-column: auto;
   gap: 10px;
+  margin-top: auto;
 }
 
 .studio-card .tag {
@@ -246,18 +349,8 @@ a:focus-visible {
 }
 
 @media (max-width: 720px) {
-  .studio-card {
+  .studio-games {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 12px 12px 20px;
-  }
-
-  .studio-body {
-    padding: 0 8px;
-  }
-
-  .studio-blurb {
-    font-size: 15px;
   }
 }
 
@@ -468,7 +561,14 @@ a:focus-visible {
   border-color: #ffd0ad;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tier-nav a,
   .live,
   .live:hover,
   .live:has(.game-link:focus-visible),

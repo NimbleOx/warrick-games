@@ -13,13 +13,14 @@ The hub deploys with the `cf` command, as the games do. `cloudflare.config.ts` h
 - Unknown paths get `public/404.html`.
 - When a game goes live, give its card in `public/index.html` the title link (`<a class="game-link" href="/<name>/">`), which covers the whole card. A game with solo play also gets a Solo button beside Play (`<a class="tag tag-solo" href="/<name>/solo">`), which starts a solo game straight away (see the kit's README).
 - The page has three sections, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**, then **Tabletop**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`). The other games are split by how they play: board, card and dice games played a turn at a time go in Tabletop, and everything else (real-time games, and turn-based ones that play like a video game, such as Crater Club) goes in Arcade. Arcade and Tabletop use the same cards: `<div class="game live">` in that section's `<ul class="games">`, each with an icon (below).
+- Under the logo, `<nav class="tier-nav">` has one link per section, and stays at the top of the screen as the page scrolls. The script at the foot of the page counts each section's games for its link and marks the section on screen as the current one, so a new game needs no change there. A new section needs a link of its own, whose `href` is the `id` of that section's heading.
 - Before attaching a custom domain, check DNS against the zone's authoritative nameservers (`dig @mina.ns.cloudflare.com <name>`), not the local resolver, which caches the "doesn't exist" answer for 30 minutes.
 
 ## Studio cards
 
-A Studio card is wide and led by a picture of the game. Copy Bump Start's in `public/index.html`:
+A Studio card is led by a picture of the game, with its text below. Copy Bump Start's in `public/index.html`:
 
-- `<div class="studio-card">` in a `<li>` of `<ul class="studio-games">`, one card to a row. Inside, in order: the picture, then `.studio-body` with the kicker (`<p class="studio-kind">`, two to four words on what kind of game it is), the title link (`<h2><a class="game-link" href="/<name>/">`, which covers the whole card, as on arcade cards), the description (`<p class="studio-blurb">`, two sentences at most) and the actions (Play, and Solo for a game with solo play, the same `tag-play` and `tag-solo` as arcade cards).
+- `<div class="studio-card">` in a `<li>` of `<ul class="studio-games">`, two cards to a row (one on a screen 720px wide or narrower). Inside, in order: the picture, then `.studio-body` with the kicker (`<p class="studio-kind">`, two to four words on what kind of game it is), the title link (`<h2><a class="game-link" href="/<name>/">`, which covers the whole card, as on arcade cards), the description (`<p class="studio-blurb">`, two sentences at most) and the actions (Play, and Solo for a game with solo play, the same `tag-play` and `tag-solo` as arcade cards).
 - No icon tile and no pixel font: the card is set in Nunito, Studio's face, loaded with the page's other fonts.
 - The share-card script (`npm run share-cards`) reads the picture, kicker and title from the card, so keep those class names.
 
@@ -45,7 +46,7 @@ Each arcade game has a 32×32 SVG in `public/icons/<name>.svg`. They're one set,
 | orange | `#271204` | `#4c290e` | `#b05a03` | `#ff8c2b` | `#ffd9c1` | Crater Club, Pocket Wars, Dead Heat |
 | amber | `#221601` | `#432f01` | `#ad7e01` | `#f7b503` | `#ffeccc` | Double Trouble |
 | lime | `#131c06` | `#293911` | `#608718` | `#91c639` | `#d7f0ba` | Corner Shop, Base Jump |
-| green | `#081e0e` | `#163c20` | `#1d8843` | `#43c96d` | `#bcedc5` | Turf War, Tail Spin, Sweep Stakes |
+| green | `#081e0e` | `#163c20` | `#1d8843` | `#43c96d` | `#bcedc5` | Turf War, Tail Spin, Sweep Stakes, Depth Charge |
 | teal | `#011e1a` | `#033c36` | `#04877c` | `#0cc8b9` | `#a8f2e8` | Dice Dominion |
 | cyan | `#001d21` | `#013a42` | `#038797` | `#04c7df` | `#adf2ff` | Light Cycles, Flip Side |
 | blue | `#0a192b` | `#1a3453` | `#2366b4` | `#53a0ff` | `#b3d4fe` | Liar's Dice |

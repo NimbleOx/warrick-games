@@ -93,6 +93,43 @@ export function fakeStorage() {
 
 export type FakeStorage = ReturnType<typeof fakeStorage>;
 
+/**
+ * A Durable Object's `ctx`. There's one for each storage, so a room loaded again over the same
+ * storage (`restart`, `wake`) replaces the room before it, which then never ticks again: for
+ * real, a deploy or hibernation leaves nothing of the old instance running. It's also what the
+ * dev server does when worker code is edited, where the old instance's timers do live on.
+ */
+interface FakeCtx {
+  setWebSocketAutoResponse(): void;
+  blockConcurrencyWhile(fn: () => Promise<void>): void;
+  storage: FakeStorage;
+  getWebSockets(): FakeSocket[];
+  /** The newest room's sockets, and its constructors' loading. */
+  sockets: FakeSocket[];
+  pending: Promise<void>[];
+}
+
+const ctxs = new WeakMap<FakeStorage, FakeCtx>();
+
+function ctxFor(storage: FakeStorage, sockets: FakeSocket[]): FakeCtx {
+  let ctx = ctxs.get(storage);
+  if (!ctx) {
+    const made: FakeCtx = {
+      setWebSocketAutoResponse: () => {},
+      // The runtime holds every event until the constructors' loading is done; so does `openRoom`.
+      blockConcurrencyWhile: (fn) => void made.pending.push(fn()),
+      storage,
+      getWebSockets: () => made.sockets,
+      sockets,
+      pending: [],
+    };
+    ctxs.set(storage, (ctx = made));
+  }
+  ctx.sockets = sockets;
+  ctx.pending = [];
+  return ctx;
+}
+
 /** What a room keeps that a test may want to look at. */
 export function internals<S extends BaseState = BaseState, L = unknown>(room: AnyRoom) {
   return room as unknown as { state: S | null; live: L | null; tokens: Record<string, string>; log: LogEntry[] };
@@ -127,16 +164,9 @@ export async function openRoom<R extends AnyRoom>(
   const sockets = opts.sockets ?? [];
   const g = globalThis as { WebSocketRequestResponsePair?: unknown };
   g.WebSocketRequestResponsePair ??= class {};
-  const pending: Promise<void>[] = [];
-  const ctx = {
-    setWebSocketAutoResponse: () => {},
-    // The runtime holds every event until the constructors' loading is done; so does this.
-    blockConcurrencyWhile: (fn: () => Promise<void>) => pending.push(fn()),
-    storage,
-    getWebSockets: () => sockets,
-  };
+  const ctx = ctxFor(storage, sockets);
   const room = new Kind(ctx as unknown as DurableObjectState, {});
-  await Promise.all(pending);
+  await Promise.all(ctx.pending);
   if (!storage.data.has("state")) await room.init(opts.code ?? "ABCDE");
 
   const say = (ws: FakeSocket, msg: Json) => room.webSocketMessage(ws as unknown as WebSocket, JSON.stringify(msg));

@@ -120,6 +120,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/fender-bender", "--", "--port", "5192", "--strictPort"],
       "port": 5192
+    },
+    {
+      "name": "land-grab",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/land-grab", "--", "--port", "5195", "--strictPort"],
+      "port": 5195
     }
   ]
 }

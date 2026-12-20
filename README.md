@@ -26,6 +26,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Flip Side | `/flip-side/` | `games/flip-side` | live | 5190 |
 | Bump Start | `/bump-start/` | `games/bump-start` | live | 5191 |
 | Fender Bender | `/fender-bender/` | `games/fender-bender` | live | 5192 |
+| Land Grab | `/land-grab/` | `games/land-grab` | not deployed yet | 5195 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

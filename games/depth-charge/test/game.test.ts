@@ -295,12 +295,14 @@ describe("the shot clock", () => {
     expect(t.s.boards[1].shots.filter((c) => c !== UNKNOWN)).toHaveLength(1);
     expect(t.s).toMatchObject({ turnPlayerId: first.id, shotsLeft: 4 });
     expect(t.s.timer).toEqual({ kind: "turn", at: t.now + 15_000 });
-    // The player fires the rest themselves; the clock restarts after each shot.
+    // The player fires the rest themselves; the clock restarts after each shot. The game's shot
+    // was at a square of its own choosing, so they fire at four it didn't take.
+    const open = [90, 91, 92, 93, 94].filter((c) => t.s.boards[1].shots[c] === UNKNOWN);
     t.advance(3_000);
-    fireAt(t, 90);
+    fireAt(t, open[0]);
     expect(t.s.turnDeadline).toBe(t.now + 15_000);
     expect(t.s.last).toMatchObject({ n: 2, auto: false });
-    for (const c of [91, 92, 93]) fireAt(t, c);
+    for (const c of open.slice(1, 4)) fireAt(t, c);
     expect(t.s.turnPlayerId).toBe(second.id);
   });
 

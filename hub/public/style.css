@@ -124,7 +124,8 @@ a:focus-visible {
   color: transparent;
 }
 
-.tier-arcade .tier-head h2 {
+.tier-arcade .tier-head h2,
+.tier-tabletop .tier-head h2 {
   font-family: var(--pixel);
   font-size: 16px;
   color: var(--accent-2);

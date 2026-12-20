@@ -33,12 +33,12 @@ It runs entirely on Cloudflare: a Worker serves the client and the API, and each
 From the repo root, after `npm install` there:
 
 ```bash
-npm run dev -w games/milk-run -- --port 5194  # http://localhost:5194/milk-run/, with the Worker and Durable Object in workerd
+npm run dev -w games/milk-run -- --port 5199  # http://localhost:5199/milk-run/, with the Worker and Durable Object in workerd
 npm test -w games/milk-run                    # the simulation, tracks, the frame, prediction, CPUs and room tests (Node)
 npm run typecheck -w games/milk-run
 ```
 
-To try a two-player race in one browser, open the second player at `http://p2.localhost:5194/milk-run/` (another origin, so another player). Editing worker code restarts the Durable Object, which also shows what a deploy does to a race in progress.
+To try a two-player race in one browser, open the second player at `http://p2.localhost:5199/milk-run/` (another origin, so another player). Editing worker code restarts the Durable Object, which also shows what a deploy does to a race in progress.
 
 **Dev aids.** `?local` plays a race in the browser against CPUs, with no room (`&delay=` adds that many ms each way, `&laps=`, `&track=<id>` and `&karts=` set the race). `?view` shows the 3D view on its own over a CPU race, with no HUD (`&track=`, `&focus=<slot>`, `&mode=chase|overview|cinematic|intro|attract`, `&karts=`, `&demo=1` to force pickups and hits, `&pause=1` to step it from `__view.frame()`). The kit's `?lag=150` adds lag to the real room. In the console, `__mr` reaches the app, the view and the controls: `__mr.hold(bits)` drives your float, and `__mr.frame()` draws a frame when the page gets no animation frames (a hidden preview pane).
 

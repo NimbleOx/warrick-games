@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Leg Up</title>
+    <meta name="description" content="A co-op platformer for 2 to 4 friends: lift, carry, throw and boost each other up, and get the whole team to the exit. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Leg Up" />
+    <meta property="og:description" content="A co-op platformer for 2 to 4 friends: lift, carry, throw and boost each other up, and get the whole team to the exit." />
+    <meta property="og:url" content="https://warrick.games/leg-up/" />
+    <meta property="og:image" content="https://warrick.games/leg-up/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Leg Up: a co-op platformer for 2 to 4 friends." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#12262e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Leg Up <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="btn-restart" title="Start this level again (tap twice)">Restart<span class="wide"> level</span></button>
+          <button class="btn btn-ghost btn-small" id="btn-levels" aria-haspopup="dialog">Levels</button>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <canvas id="view" class="view" aria-label="The level"></canvas>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="hchip level-chip" id="level-chip">
+              <span class="lv-head"><b class="lv-no" id="lv-no"></b><span class="lv-name" id="lv-name"></span></span>
+              <span class="lv-idea" id="lv-idea"></span>
+            </div>
+            <aside class="chat-dock" id="chat-dock">
+              <ol class="log" data-log></ol>
+              <form class="chat-form" data-chat>
+                <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+              </form>
+            </aside>
+          </div>
+          <div class="hud-mid">
+            <div class="hchip clock-chip" id="clock-chip">
+              <span class="clock" id="clock" aria-label="Time on this level"></span>
+              <span class="targets" id="targets"></span>
+            </div>
+            <ul class="away" id="away" aria-live="polite"></ul>
+          </div>
+          <div class="hud-right">
+            <div class="hchip home-chip" id="home-chip">
+              <span class="home-label" id="home-label">Home</span>
+              <span class="pips" id="home-pips"></span>
+            </div>
+            <div class="hchip solo-chip" id="solo-chip" hidden></div>
+          </div>
+        </div>
+
+        <div class="banner" id="banner" hidden>
+          <div class="banner-why" id="banner-why"></div>
+          <div class="banner-big" id="banner-big"></div>
+          <div class="banner-small" id="banner-small"></div>
+        </div>
+
+        <div class="notice" id="notice" hidden></div>
+
+        <button class="ping-btn" id="btn-ping" title="Mark your character on everyone's screen (F)">Over here! <kbd>F</kbd></button>
+
+        <p class="keys-hint" id="keys-hint">
+          <kbd>←</kbd><kbd>→</kbd> run · <kbd>Space</kbd> jump · <kbd>Shift</kbd> grab (hold) · <kbd>↑</kbd> throw high · <kbd>↓</kbd> put down · <kbd>F</kbd> over here
+          <span id="keys-solo"> · <kbd>Q</kbd> swap · <kbd>T</kbd> both</span>
+        </p>
+
+        <div class="touch" id="touch" hidden>
+          <div class="pad" id="pad" aria-label="Run left and right; hold up to throw high or down to put down as you let go">
+            <span class="pad-arrow pad-u" aria-hidden="true">▲</span>
+            <span class="pad-arrow pad-l" aria-hidden="true">◀</span>
+            <span class="pad-arrow pad-r" aria-hidden="true">▶</span>
+            <span class="pad-arrow pad-d" aria-hidden="true">▼</span>
+            <span class="pad-knob" aria-hidden="true"></span>
+          </div>
+          <div class="tbtns">
+            <div class="tsmall">
+              <button class="tbtn tbtn-small" id="t-swap" tabindex="-1">Swap</button>
+              <button class="tbtn tbtn-small" id="t-both" tabindex="-1">Both</button>
+              <button class="tbtn tbtn-small" id="t-ping" tabindex="-1">Here!</button>
+            </div>
+            <div class="tbig">
+              <button class="tbtn tbtn-big tbtn-grab" id="t-grab" tabindex="-1">Grab</button>
+              <button class="tbtn tbtn-big tbtn-jump" id="t-jump" tabindex="-1">Jump</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- A level cleared: stars, time, and what comes next. -->
+        <div class="cleared" id="cleared" hidden role="dialog" aria-labelledby="cleared-title">
+          <div class="cleared-card">
+            <div class="cleared-kicker" id="cleared-kicker"></div>
+            <h2 class="cleared-title" id="cleared-title"></h2>
+            <div class="stars" id="cleared-stars" aria-label="Stars"></div>
+            <div class="cleared-time" id="cleared-time"></div>
+            <div class="cleared-best" id="cleared-best"></div>
+            <div class="bar" id="cleared-bar"><b id="cleared-fill"></b></div>
+            <p class="cleared-next" id="cleared-next"></p>
+            <div class="cleared-btns" id="cleared-btns">
+              <button class="btn" id="cleared-levels">Levels</button>
+              <button class="btn" id="cleared-again">Play again</button>
+              <button class="btn btn-primary" id="cleared-go">Next level</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The last level cleared: the room's stars on every level. -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title">All twelve done!</h2>
+          <p class="winner-line" id="results-line"></p>
+          <ol class="results-list" id="results-rows" aria-label="Every level: the room's stars and best time"></ol>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <span class="spacer"></span>
+            <button class="btn" id="results-levels">Levels</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The level list: in the game and in the lobby. -->
+    <div class="modal-back" id="levels" hidden>
+      <div class="modal levels-modal" role="dialog" aria-labelledby="levels-title">
+        <div class="modal-head">
+          <h2 id="levels-title">Levels</h2>
+          <button class="btn btn-ghost btn-icon" id="levels-close" aria-label="Close">✕</button>
+        </div>
+        <p class="levels-sub" id="levels-sub"></p>
+        <div class="level-grid" id="level-grid"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

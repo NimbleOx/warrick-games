@@ -128,6 +128,12 @@
       "port": 5193
     },
     {
+      "name": "leg-up",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/leg-up", "--", "--port", "5202", "--strictPort"],
+      "port": 5202
+    },
+    {
       "name": "tee-off",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/tee-off", "--", "--port", "5203", "--strictPort"],

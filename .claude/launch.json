@@ -204,6 +204,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/hot-streak", "--", "--port", "5206", "--strictPort"],
       "port": 5206
+    },
+    {
+      "name": "short-suit",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/short-suit", "--", "--port", "5205", "--strictPort"],
+      "port": 5205
     }
   ]
 }

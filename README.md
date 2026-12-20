@@ -34,6 +34,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Tail Spin | `/tail-spin/` | `games/tail-spin` | live | 5197 |
 | Last Legs | `/last-legs/` | `games/last-legs` | live | 5198 |
 | Sweep Stakes | `/sweep-stakes/` | `games/sweep-stakes` | live | 5196 |
+| Slippery Slope | `/slippery-slope/` | `games/slippery-slope` | in development | 5204 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

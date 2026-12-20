@@ -168,6 +168,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/sweep-stakes", "--", "--port", "5196", "--strictPort"],
       "port": 5196
+    },
+    {
+      "name": "slippery-slope",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/slippery-slope", "--", "--port", "5204", "--strictPort"],
+      "port": 5204
     }
   ]
 }

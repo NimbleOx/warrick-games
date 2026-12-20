@@ -35,6 +35,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Last Legs | `/last-legs/` | `games/last-legs` | live | 5198 |
 | Sweep Stakes | `/sweep-stakes/` | `games/sweep-stakes` | live | 5196 |
 | Land Grab | `/land-grab/` | `games/land-grab` | live | 5195 |
+| Depth Charge | `/depth-charge/` | `games/depth-charge` | not deployed | 5207 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

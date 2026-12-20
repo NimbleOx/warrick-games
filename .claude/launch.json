@@ -174,6 +174,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/land-grab", "--", "--port", "5195", "--strictPort"],
       "port": 5195
+    },
+    {
+      "name": "depth-charge",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/depth-charge", "--", "--port", "5207", "--strictPort"],
+      "port": 5207
     }
   ]
 }

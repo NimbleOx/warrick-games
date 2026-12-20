@@ -27,6 +27,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Bump Start | `/bump-start/` | `games/bump-start` | live | 5191 |
 | Fender Bender | `/fender-bender/` | `games/fender-bender` | live | 5192 |
 | Bow Out | `/bow-out/` | `games/bow-out` | live | 5193 |
+| Last Legs | `/last-legs/` | `games/last-legs` | not deployed yet | 5198 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

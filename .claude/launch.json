@@ -152,6 +152,12 @@
       "port": 5197
     },
     {
+      "name": "last-legs",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/last-legs", "--", "--port", "5198", "--strictPort"],
+      "port": 5198
+    },
+    {
       "name": "sweep-stakes",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/sweep-stakes", "--", "--port", "5196", "--strictPort"],

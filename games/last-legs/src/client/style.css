@@ -1,0 +1,1309 @@
+@import "@warrick/kit/style-studio.css";
+
+/* Last Legs: the Studio look. A funfair on a seaside pier on a bright day: coral red, sunflower
+   and cream stripes, weathered wood and a teal sea. The course is drawn full-bleed on a canvas
+   with the HUD floating over it in deep-sea panels. */
+
+:root {
+  --accent: #ff6b5b;
+  --accent-edge: #e0473a;
+  --accent-ink: #2a0c08;
+  --accent-hi: #ff8f80;
+  --accent-hi-edge: #ff6b5b;
+  --accent-2: #ffc93c;
+  --logo: #ffc93c;
+  --logo-shade: #e0563f;
+  --logo-deep: #6b2a1c;
+  --code-shade: #e0563f;
+  --bg: #0d2730;
+  --panel: #123540;
+  --panel-2: #18414e;
+  --line: #22505d;
+  --line-2: #2f6676;
+  --field: #0b222a;
+  --btn-hover: #1c4c5a;
+  --card: rgb(12 38 46 / 0.82);
+  --scrim: rgb(6 22 28 / 0.62);
+  --muted: #9cbcc2;
+  --cream: #fff4dc;
+  --sun: #ffc93c;
+  --coral: #ff6b5b;
+  --sea: #1fa3a8;
+  --hud: rgb(10 40 48 / 0.72);
+  --hud-line: rgb(255 244 220 / 0.16);
+  --go: #5ad68f;
+  --hot: #ff5b4d;
+}
+
+canvas.view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.screen-home canvas.view.attract {
+  z-index: 0;
+}
+
+.screen-home .home-card,
+.screen-home .hub-link {
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------ the game screen */
+
+.screen-game {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen-game[hidden] {
+  display: none;
+}
+
+.game-topbar {
+  flex: none;
+}
+
+.game-topbar .brand {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-topbar .topbar-right {
+  flex: none;
+}
+
+/* A phone: the top bar fits 375 px, the buttons first and the name giving way. */
+@media (max-width: 480px) {
+  .game-topbar {
+    padding-left: 10px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+
+  .game-topbar .brand {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .game-topbar .brand .muted {
+    margin-left: 5px;
+    font-size: 12px;
+  }
+
+  .game-topbar .topbar-right {
+    gap: 2px;
+  }
+
+  .game-topbar .btn-small {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .game-topbar .btn-icon {
+    width: 34px;
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(#ffd9a8, #9fdde0 60%, #1fa3a8);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------ the strip: start to line */
+
+.strip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.strip[hidden] {
+  display: none;
+}
+
+.strip-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--hud);
+  box-shadow: 0 0 0 1px var(--hud-line);
+}
+
+.strip-flag {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.strip-start {
+  background: var(--cream);
+  box-shadow: 0 0 0 2px rgb(10 40 48 / 0.5);
+}
+
+/* The line: a little chequered flag. */
+.strip-end {
+  background: repeating-conic-gradient(#1b1b1b 0 25%, #fff 0 50%) 0 0 / 7px 7px;
+  box-shadow: 0 0 0 2px rgb(10 40 48 / 0.5);
+}
+
+.strip-track .sec {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgb(255 244 220 / 0.55);
+}
+
+.strip-track .cp {
+  position: absolute;
+  top: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: rgb(255 244 220 / 0.35);
+}
+
+.strip-track .rd {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(10 40 48 / 0.7);
+  will-change: left;
+}
+
+.strip-track .rd.me {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px rgb(10 40 48 / 0.7);
+  z-index: 2;
+}
+
+.strip-track .rd.focus:not(.me) {
+  box-shadow:
+    0 0 0 2px var(--sun),
+    0 0 0 4px rgb(10 40 48 / 0.6);
+  z-index: 1;
+}
+
+.strip-track .rd.gone {
+  opacity: 0.4;
+}
+
+/* ------------------------------------------------------------ HUD */
+
+.hud {
+  position: absolute;
+  inset: 34px 12px auto 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hud-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 16px 7px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: var(--hud);
+  color: var(--cream);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+
+.hud-chip[hidden] {
+  display: none;
+}
+
+.round-chip {
+  align-items: flex-start;
+  padding: 5px 14px 6px;
+}
+
+.round-name {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--sun);
+}
+
+.round-places {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.round-places.none {
+  color: var(--hot);
+}
+
+.place-chip {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 14px 5px;
+}
+
+.place-big {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.place-chip.through .place-big {
+  color: var(--go);
+}
+
+.place-of {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgb(255 244 220 / 0.7);
+}
+
+.clock-chip {
+  min-width: 120px;
+}
+
+.clock {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clock-chip.waiting .clock {
+  color: rgb(255 244 220 / 0.6);
+  font-size: 24px;
+}
+
+.clock-chip.running .clock {
+  color: var(--sun);
+}
+
+.clock-chip.urgent {
+  border-color: rgb(255 91 77 / 0.7);
+}
+
+.clock-chip.urgent .clock {
+  color: var(--hot);
+  animation: pulse 0.5s ease-in-out infinite;
+}
+
+.clock-sub {
+  max-width: 210px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+  color: rgb(255 244 220 / 0.8);
+}
+
+.clock-sub:empty {
+  display: none;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* The section your runner has just reached. */
+.section-name {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: #6b2a1c;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 3px var(--coral),
+    0 6px 18px rgb(0 0 0 / 0.2);
+  animation: pop-in 0.35s ease-out;
+  white-space: nowrap;
+}
+
+.section-name[hidden] {
+  display: none;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Who's across, who fell. */
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.feed li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--hud);
+  color: var(--cream);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: opacity 0.6s;
+}
+
+.feed li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.feed li.old {
+  opacity: 0;
+}
+
+.feed .mine {
+  color: var(--sun);
+}
+
+.feed .tick {
+  color: var(--go);
+  font-weight: 800;
+}
+
+i.dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.25);
+}
+
+/* The standings. */
+.board {
+  justify-self: end;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 210px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: var(--hud);
+  color: var(--cream);
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+
+.board:empty {
+  display: none;
+}
+
+.board li {
+  display: grid;
+  grid-template-columns: 16px 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 9px;
+}
+
+.board li.me {
+  background: rgb(255 244 220 / 0.14);
+  font-weight: 800;
+}
+
+.board li.focus:not(.me) {
+  box-shadow: inset 0 0 0 1px rgb(255 201 60 / 0.6);
+}
+
+/* The last place that goes through: a line under it. */
+.board li.cut {
+  box-shadow: inset 0 -2px 0 rgb(255 201 60 / 0.55);
+  border-radius: 9px 9px 0 0;
+}
+
+.board li.below {
+  color: rgb(255 244 220 / 0.7);
+}
+
+.board .pos {
+  color: rgb(255 244 220 / 0.55);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.board .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board .how {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 244 220 / 0.75);
+}
+
+.board .how.done {
+  color: var(--go);
+}
+
+.board .how.away,
+.board .how.fell {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.board .how.fell {
+  color: #8fd9ff;
+}
+
+/* ------------------------------------------------------------ the banner and notes */
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 31%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  z-index: 4;
+  color: #fff;
+  text-align: center;
+}
+
+.banner[hidden] {
+  display: none;
+}
+
+.banner-big {
+  font-family: var(--display);
+  font-size: clamp(54px, 11vw, 120px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cream);
+  -webkit-text-stroke: 3px #3a1a12;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #3a1a12;
+  white-space: nowrap;
+}
+
+.banner-small,
+.banner-under {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--hud);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.banner-small {
+  margin-bottom: 6px;
+}
+
+.banner-under {
+  margin-top: 10px;
+}
+
+.banner-small:empty,
+.banner-under:empty {
+  display: none;
+}
+
+.banner[data-kind="count"] .banner-big {
+  color: var(--sun);
+  animation: tick 1s ease-out infinite;
+}
+
+.banner[data-kind="go"] .banner-big {
+  color: var(--go);
+}
+
+.banner[data-kind="through"] .banner-big,
+.banner[data-kind="win"] .banner-big {
+  color: var(--sun);
+  animation: pop-in 0.45s ease-out;
+}
+
+.banner[data-kind="out"] .banner-big {
+  color: var(--hot);
+  font-size: clamp(44px, 9vw, 96px);
+}
+
+.banner[data-kind="over"] .banner-big {
+  font-size: clamp(40px, 8vw, 84px);
+}
+
+@keyframes tick {
+  0% {
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+
+.splash-note {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgb(14 70 96 / 0.85);
+  border: 1px solid rgb(143 217 255 / 0.5);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.splash-note[hidden] {
+  display: none;
+}
+
+/* Watching someone else: who, why, and ◀ ▶ to switch. */
+.watching {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--hud);
+  border: 1px solid var(--hud-line);
+  color: var(--cream);
+  z-index: 3;
+}
+
+.watching[hidden] {
+  display: none;
+}
+
+.watch-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.watch-text b {
+  font-size: 15px;
+}
+
+.watch-text span {
+  font-size: 13px;
+  color: rgb(255 244 220 / 0.8);
+}
+
+.watch-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 18px;
+  color: var(--cream);
+}
+
+.keys-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--hud);
+  color: rgb(255 244 220 / 0.88);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.keys-hint[hidden] {
+  display: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 244 220 / 0.18);
+  font-family: var(--body);
+  font-size: 0.92em;
+  font-weight: 800;
+  color: #fff;
+}
+
+.keys-hint kbd + kbd {
+  margin-left: 2px;
+}
+
+/* ------------------------------------------------------------ touch controls */
+
+.touch {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.touch[hidden] {
+  display: none;
+}
+
+.dpad {
+  position: absolute;
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 0;
+  border-radius: 44px;
+  background: rgb(10 40 48 / 0.45);
+  border: 3px solid rgb(255 244 220 / 0.35);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.22);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.dpad-half {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  border-radius: 40px;
+  color: var(--cream);
+  font-size: 28px;
+  transition:
+    background 0.06s,
+    transform 0.06s;
+}
+
+.dpad-half.down {
+  background: rgb(255 244 220 / 0.3);
+  transform: scale(0.95);
+}
+
+.touch-buttons {
+  position: absolute;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.tbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow:
+    0 6px 0 rgb(0 0 0 / 0.28),
+    0 10px 24px rgb(0 0 0 / 0.22);
+  transition: transform 0.06s;
+}
+
+.tbtn.down {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.28);
+}
+
+.tbtn-dive {
+  width: 74px;
+  height: 74px;
+  background: rgb(31 120 140 / 0.9);
+  border: 3px solid rgb(255 244 220 / 0.55);
+}
+
+.tbtn-jump {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 36px;
+  background: var(--coral);
+  border: 3px solid var(--cream);
+  font-size: 17px;
+}
+
+/* With the touch controls up, nothing of the HUD sits at the bottom corners. */
+.stage.touching .keys-hint {
+  display: none;
+}
+
+.stage.touching .watching {
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+/* ------------------------------------------------------------ between rounds */
+
+.card-back {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(6 22 28 / 0.35);
+}
+
+.card-back[hidden] {
+  display: none;
+}
+
+.interval-card {
+  width: min(520px, 100%);
+  max-height: calc(100% - 8px);
+}
+
+.interval-card .standings-table {
+  margin-bottom: 12px;
+}
+
+.next-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 244 220 / 0.12);
+  overflow: hidden;
+}
+
+.next-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--coral), var(--sun));
+  transform-origin: left;
+}
+
+.interval-card .hint {
+  margin: 8px 0 0;
+}
+
+/* ------------------------------------------------------------ chat */
+
+.chat-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 280px;
+  max-height: 34%;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(10 40 48 / 0.82);
+  color: var(--cream);
+  z-index: 6;
+}
+
+.chat-dock.open {
+  display: flex;
+}
+
+.chat-dock .log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  font-size: 13px;
+}
+
+.chat-dock input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+/* Something new said while the chat is closed. */
+#chat-toggle.unread::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--hot);
+  box-shadow: 0 0 0 2px rgb(255 91 77 / 0.3);
+  vertical-align: 1px;
+}
+
+/* On a phone the open chat lies across the top of the stage, over the HUD, never the middle. */
+@media (max-width: 720px), (max-height: 480px) {
+  .chat-dock {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
+    width: auto;
+    max-height: 32%;
+    background: rgb(10 40 48 / 0.96);
+  }
+}
+
+/* ------------------------------------------------------------ results */
+
+.results-modal {
+  width: min(600px, 100%);
+}
+
+#results.solo .standings-table th:nth-child(4),
+#results.solo .standings-table td:nth-child(4) {
+  display: none;
+}
+
+.winner-line b {
+  color: var(--sun);
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.standings-table th {
+  padding: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.standings-table td {
+  padding: 7px 6px;
+  border-top: 1px solid var(--line);
+}
+
+.standings-table tr.me td {
+  background: rgb(255 244 220 / 0.07);
+  font-weight: 800;
+}
+
+td.place {
+  color: var(--muted);
+  font-weight: 800;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.standings-table td.who,
+.standings-table th:nth-child(2) {
+  text-align: left;
+}
+
+td.who i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+td.who .cpu {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 244 220 / 0.1);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+td.how {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+td.verdict {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pill.through {
+  background: rgb(90 214 143 / 0.18);
+  color: var(--go);
+}
+
+.pill.out {
+  background: rgb(255 91 77 / 0.16);
+  color: var(--hot);
+}
+
+.pill.won {
+  background: rgb(255 201 60 / 0.2);
+  color: var(--sun);
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 720px) {
+  .strip {
+    left: 8px;
+    right: 8px;
+    top: 6px;
+  }
+
+  .hud {
+    inset: 30px 8px auto 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .hud-left {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hud-mid {
+    grid-column: 1;
+    grid-row: 2;
+    align-items: flex-start;
+  }
+
+  .board {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-width: 0;
+    max-width: 46vw;
+    font-size: 12px;
+    padding: 4px;
+  }
+
+  .board li {
+    grid-template-columns: 12px 8px minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 1px 4px;
+  }
+
+  .board li.extra {
+    display: none;
+  }
+
+  .feed {
+    flex-basis: 100%;
+  }
+
+  .feed li {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+
+  .hud-chip {
+    padding: 4px 10px 5px;
+  }
+
+  .round-name {
+    font-size: 13px;
+  }
+
+  .round-places {
+    font-size: 12px;
+  }
+
+  .place-big {
+    font-size: 20px;
+  }
+
+  .clock-chip {
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .clock {
+    font-size: 22px;
+  }
+
+  .clock-chip.waiting .clock {
+    font-size: 18px;
+  }
+
+  .clock-sub {
+    max-width: 150px;
+    text-align: left;
+    font-size: 10px;
+  }
+
+  .section-name {
+    font-size: 14px;
+  }
+
+  .dpad-half {
+    width: 72px;
+    height: 72px;
+  }
+
+  .tbtn-jump {
+    width: 92px;
+    height: 92px;
+  }
+
+  .tbtn-dive {
+    width: 66px;
+    height: 66px;
+  }
+
+  .standings-table th:nth-child(4),
+  .results-modal .standings-table td:nth-child(4) {
+    display: none;
+  }
+}
+
+/* A short landscape phone: a slimmer top bar, and everything tucked in. */
+@media (max-height: 480px) {
+  .game-topbar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .strip {
+    top: 4px;
+  }
+
+  .hud {
+    inset: 26px 8px auto 8px;
+  }
+
+  .hud-left {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .feed {
+    flex-basis: 100%;
+  }
+
+  .feed li {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+
+  .hud-chip {
+    padding: 3px 10px 4px;
+  }
+
+  .round-name {
+    font-size: 13px;
+  }
+
+  .round-places {
+    font-size: 12px;
+  }
+
+  .place-big {
+    font-size: 20px;
+  }
+
+  .clock-chip {
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .clock {
+    font-size: 22px;
+  }
+
+  .clock-chip.waiting .clock {
+    font-size: 18px;
+  }
+
+  .clock-sub {
+    max-width: 170px;
+    text-align: left;
+    font-size: 10px;
+  }
+
+  .banner {
+    top: 50%;
+  }
+
+  .banner .banner-big,
+  .banner[data-kind] .banner-big {
+    font-size: clamp(34px, 13vh, 64px);
+    -webkit-text-stroke-width: 2px;
+    text-shadow: 0 4px 0 #3a1a12;
+  }
+
+  .banner-small,
+  .banner-under {
+    font-size: 13px;
+    padding: 2px 10px;
+  }
+
+  .banner-small {
+    margin-bottom: 4px;
+  }
+
+  .banner-under {
+    margin-top: 6px;
+  }
+
+  .board {
+    font-size: 12px;
+    padding: 4px;
+    min-width: 170px;
+  }
+
+  .board li {
+    padding: 1px 4px;
+  }
+
+  .board li.extra {
+    display: none;
+  }
+
+  .tbtn-jump {
+    width: 86px;
+    height: 86px;
+    margin-bottom: 18px;
+  }
+
+  .tbtn-dive {
+    width: 64px;
+    height: 64px;
+  }
+
+  .dpad-half {
+    width: 68px;
+    height: 68px;
+  }
+
+  .interval-card {
+    padding: 12px 16px;
+  }
+
+  .interval-card .standings-table td {
+    padding: 3px 6px;
+  }
+}

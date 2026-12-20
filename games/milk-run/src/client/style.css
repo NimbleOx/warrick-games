@@ -1,0 +1,1213 @@
+@import "@warrick/kit/style-studio.css";
+
+/* Milk Run: the Studio look at dawn. Cream and milk-bottle blue-white on a dusky violet, with a
+   gold-top accent; the village drawn full-bleed in 3D and the HUD floating at its edges, never
+   over the road ahead. */
+
+:root {
+  --accent: #f2b630;
+  --accent-edge: #c98c12;
+  --accent-ink: #2a1c05;
+  --accent-hi: #ffd36b;
+  --accent-hi-edge: #f2b630;
+  --logo: #fff4dc;
+  --logo-shade: #f2b630;
+  --logo-deep: #6b3f9a;
+  --code-shade: #f2b630;
+  --bg: #1f1a33;
+  --panel: #2a2442;
+  --panel-2: #362e55;
+  --hud: rgb(28 22 48 / 0.7);
+  --hud-line: rgb(255 248 232 / 0.16);
+  --cream: #fff4dc;
+  --milk: #eaf4ff;
+  --gold: #f2b630;
+  --go: #5fe08f;
+  --warn: #ffcf5a;
+  --hot: #ff6f6f;
+}
+
+canvas.view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.screen-home canvas.view.attract {
+  z-index: 0;
+}
+
+.screen-home .home-card,
+.screen-home .hub-link {
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------ the game screen */
+
+.screen-game {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen-game[hidden] {
+  display: none;
+}
+
+.game-topbar {
+  flex: none;
+}
+
+.game-topbar .brand {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-topbar .topbar-right {
+  flex: none;
+}
+
+/* A phone: the top bar fits 375 px, the buttons first and the name giving way. */
+@media (max-width: 480px) {
+  .game-topbar {
+    padding-left: 10px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+
+  .game-topbar .brand {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .game-topbar .brand .muted {
+    margin-left: 5px;
+    font-size: 12px;
+  }
+
+  .game-topbar .topbar-right {
+    gap: 2px;
+  }
+
+  .game-topbar .btn-small {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .game-topbar .btn-icon {
+    width: 34px;
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(#f6c9a8, #f3dcc2 55%, #b9cf9a 56%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------ the HUD along the top */
+
+.hud {
+  position: absolute;
+  inset: 12px 12px auto 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.hud-chip,
+.place-panel,
+.board,
+.me-panel {
+  border: 1px solid var(--hud-line);
+  background: var(--hud);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 16px 6px;
+  border-radius: 16px;
+}
+
+.clock {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--milk);
+}
+
+.clock-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.clock-sub:empty {
+  display: none;
+}
+
+.clock-sub.low {
+  color: var(--hot);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Your place, the lap and your best lap. */
+.place-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 14px 8px;
+  border-radius: 18px;
+}
+
+.place-panel[hidden] {
+  display: none;
+}
+
+.place {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.place b {
+  font-family: var(--display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.place span {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.lap {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--milk);
+}
+
+.lap.final {
+  color: var(--gold);
+}
+
+.best-lap {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.best-lap .pb {
+  color: var(--gold);
+}
+
+.best-lap .pb::before {
+  content: " · ";
+  color: rgb(255 255 255 / 0.72);
+}
+
+i.dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.25);
+}
+
+/* The order. */
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 5px;
+  min-width: 200px;
+  max-width: 260px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+.board[hidden] {
+  display: none;
+}
+
+.board li {
+  display: grid;
+  grid-template-columns: 14px 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 9px;
+}
+
+.board li.me {
+  background: rgb(255 244 220 / 0.16);
+  font-weight: 800;
+}
+
+.board .pos {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.board .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board .who em,
+.float-tag em {
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--warn);
+}
+
+.board .gap {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.75);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.board .gap.done {
+  color: var(--go);
+  font-size: 11px;
+}
+
+/* The map: bottom right; on a phone, smaller and above the order. */
+.map {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 190px;
+  height: auto;
+  max-height: 220px;
+  border: 1px solid var(--hud-line);
+  border-radius: 16px;
+  background: rgb(28 22 48 / 0.5);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.map[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------ you: what you hold, timers */
+
+.me-panel {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 190px;
+  padding: 9px 12px;
+  border-radius: 18px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.me-panel[hidden] {
+  display: none;
+}
+
+.held {
+  --item: #9aa0ad;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.held-icon {
+  display: inline-flex;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--item) 30%, transparent);
+  box-shadow: inset 0 0 0 2px var(--item);
+}
+
+.held-icon svg,
+#btn-use-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.held.empty .held-icon {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15);
+}
+
+.held-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.held-text b {
+  font-size: 16px;
+  color: #fff;
+}
+
+.held.empty .held-text b {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 14px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.18);
+  font-family: var(--body);
+  font-size: 0.92em;
+  font-weight: 800;
+  color: #fff;
+}
+
+.timer {
+  --item: var(--milk);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--item);
+}
+
+.timer[hidden] {
+  display: none;
+}
+
+.timer-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.15);
+  overflow: hidden;
+}
+
+.timer-bar i {
+  display: block;
+  height: 100%;
+  background: var(--item);
+}
+
+.timer-safe .timer-label {
+  animation: pulse 0.5s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------ names over floats */
+
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.float-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 2px 5px;
+  border-radius: 8px;
+  background: rgb(28 22 48 / 0.62);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.float-tag i.dot {
+  width: 8px;
+  height: 8px;
+}
+
+.float-tag.ghost {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------ the banner and notices */
+
+/* Near the top, over the sky: the road ahead stays clear. */
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  z-index: 4;
+  color: #fff;
+  text-align: center;
+}
+
+.banner[hidden] {
+  display: none;
+}
+
+.banner-big {
+  font-family: var(--display);
+  font-size: clamp(44px, 9vw, 96px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--cream);
+  -webkit-text-stroke: 3px #2a2140;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #2a2140;
+  white-space: nowrap;
+}
+
+.banner-small {
+  margin-top: 8px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--hud);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.banner-small:empty {
+  display: none;
+}
+
+.banner[data-kind="count"] .banner-big {
+  color: var(--gold);
+  animation: tick 1s ease-out infinite;
+}
+
+.banner[data-kind="go"] .banner-big {
+  color: var(--go);
+}
+
+.banner[data-kind="final"] .banner-big,
+.banner[data-kind="finish"] .banner-big {
+  color: var(--gold);
+}
+
+.banner[data-kind="lap"] .banner-big,
+.banner[data-kind="saved"] .banner-big,
+.banner[data-kind="warn"] .banner-big {
+  font-size: clamp(32px, 6vw, 60px);
+}
+
+.banner[data-kind="lap"] .banner-big {
+  color: var(--milk);
+}
+
+.banner[data-kind="saved"] .banner-big {
+  color: #c4b0ff;
+}
+
+.banner[data-kind="warn"] .banner-big,
+.banner[data-kind="over"] .banner-big {
+  font-size: clamp(32px, 6vw, 60px);
+  color: var(--warn);
+}
+
+.banner[data-kind="spun"] .banner-big,
+.banner[data-kind="wrong"] .banner-big {
+  font-size: clamp(36px, 7vw, 72px);
+  color: var(--hot);
+}
+
+.banner[data-kind="wrong"] .banner-big {
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes tick {
+  0% {
+    transform: scale(1.25);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(520px, calc(100% - 32px));
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--hud);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.keys-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--hud);
+  color: rgb(255 255 255 / 0.88);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.keys-hint[hidden] {
+  display: none;
+}
+
+.keys-hint kbd + kbd {
+  margin-left: 2px;
+}
+
+/* Narrower, the hint wraps between your panel and the map, never over the road ahead. */
+@media (max-width: 1100px) {
+  .keys-hint {
+    white-space: normal;
+    width: max-content;
+    max-width: calc(100% - 470px);
+    text-align: center;
+    line-height: 1.7;
+  }
+}
+
+/* On a narrow window the map is up top: the hint sits bottom right, beside your panel. */
+@media (max-width: 720px) {
+  .keys-hint {
+    left: auto;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    max-width: calc(100% - 230px);
+    font-size: 12px;
+  }
+}
+
+/* ------------------------------------------------------------ touch controls */
+
+.touch {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.touch[hidden] {
+  display: none;
+}
+
+.stick-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 62%;
+  height: 58%;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.stick-hint {
+  position: absolute;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 200px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--hud);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity 0.3s;
+}
+
+.stick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The stick's base, with the brake line marked low down. */
+.stick::before {
+  content: "";
+  position: absolute;
+  left: -64px;
+  top: -64px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 0.5);
+  background: linear-gradient(to bottom, transparent 77%, rgb(255 111 111 / 0.35) 77%), rgb(28 22 48 / 0.3);
+}
+
+.stick i {
+  position: absolute;
+  left: -28px;
+  top: -28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgb(255 244 220 / 0.92);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+
+.stick.braking i {
+  background: var(--hot);
+}
+
+.stick.on {
+  opacity: 1;
+}
+
+.stick-zone.held .stick-hint {
+  opacity: 0;
+}
+
+.tbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow:
+    0 6px 0 rgb(0 0 0 / 0.3),
+    0 10px 24px rgb(0 0 0 / 0.25);
+  transition: transform 0.06s;
+}
+
+.tbtn.down {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+.tbtn-use {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 92px;
+  height: 92px;
+  background: var(--accent);
+  border: 3px solid var(--cream);
+  color: var(--accent-ink);
+}
+
+.tbtn-use.empty {
+  background: rgb(54 46 85 / 0.75);
+  border-color: rgb(255 255 255 / 0.3);
+  color: rgb(255 255 255 / 0.7);
+}
+
+#btn-use-icon {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+}
+
+#btn-use-icon:empty {
+  display: none;
+}
+
+/* With the touch controls up, your panel moves up under your place, out of the thumbs' way. */
+.stage.touching .me-panel {
+  bottom: auto;
+  top: var(--under-place, 118px);
+  padding: 6px 10px;
+  gap: 5px;
+  min-width: 0;
+  max-width: 200px;
+}
+
+.stage.touching .keys-hint {
+  display: none;
+}
+
+/* ...and the map moves up beside the order, clear of the Use button. */
+.stage.touching .map {
+  bottom: auto;
+  top: 12px;
+  width: auto;
+  height: 92px;
+}
+
+.stage.touching .hud-right {
+  padding-top: 100px;
+}
+
+/* ------------------------------------------------------------ chat */
+
+.chat-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 244px;
+  width: 280px;
+  max-height: 34%;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(28 22 48 / 0.72);
+  color: #fff;
+  z-index: 3;
+}
+
+.chat-dock.open {
+  display: flex;
+}
+
+.chat-dock .log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  font-size: 13px;
+}
+
+.chat-dock input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+/* Something new said while the chat is closed. */
+#chat-toggle.unread::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgb(242 182 48 / 0.3);
+  vertical-align: 1px;
+}
+
+/* On a phone the open chat lies across the top of the stage, over the HUD, never the middle. */
+@media (max-width: 720px), (max-height: 480px) {
+  .chat-dock {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
+    width: auto;
+    max-height: 32%;
+    z-index: 6;
+    background: rgb(28 22 48 / 0.96);
+  }
+}
+
+/* ------------------------------------------------------------ results */
+
+.results-modal {
+  width: min(620px, 100%);
+}
+
+.winner-line b,
+.best-line b {
+  color: var(--gold);
+}
+
+.best-line {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.standings-table th {
+  padding: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.standings-table td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table tr.me td {
+  background: rgb(255 244 220 / 0.08);
+  font-weight: 800;
+}
+
+td.place {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.standings-table td.who,
+.standings-table th:nth-child(2) {
+  text-align: left;
+}
+
+td.who i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+td.who .cpu {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+td.time {
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--cream);
+}
+
+td.time .dnf {
+  font-family: var(--body);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+td.time small {
+  color: var(--muted);
+  font-family: var(--body);
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 720px) {
+  .hud {
+    inset: 8px 8px auto 8px;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .hud-chip {
+    padding: 3px 9px 4px;
+    border-radius: 12px;
+  }
+
+  .clock {
+    font-size: 17px;
+  }
+
+  .clock-sub {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+
+  .place-panel {
+    padding: 4px 9px 5px;
+    border-radius: 14px;
+  }
+
+  .place b {
+    font-size: 28px;
+  }
+
+  .place span {
+    font-size: 12px;
+  }
+
+  .lap {
+    font-size: 14px;
+  }
+
+  .best-lap {
+    display: flex;
+    flex-direction: column;
+    font-size: 10px;
+  }
+
+  .best-lap .pb::before {
+    content: none;
+  }
+
+  .map {
+    right: 8px;
+    bottom: auto;
+    top: 8px;
+    width: auto;
+    height: 76px;
+    border-radius: 12px;
+  }
+
+  .stage.touching .map {
+    top: 8px;
+    height: 76px;
+  }
+
+  .hud-right,
+  .stage.touching .hud-right {
+    padding-top: 82px;
+  }
+
+  .board {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 11px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  .board li {
+    grid-template-columns: 9px 8px minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 1px 4px;
+  }
+
+  .board li.extra {
+    display: none;
+  }
+
+  .board .gap {
+    font-size: 10px;
+  }
+
+  .me-panel {
+    left: 8px;
+    bottom: 8px;
+  }
+
+  .stage.touching .me-panel {
+    top: var(--under-place, 96px);
+    left: 8px;
+    max-width: 46%;
+  }
+
+  .held-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .held-text b {
+    font-size: 14px;
+  }
+
+  .tbtn-use {
+    width: 84px;
+    height: 84px;
+  }
+
+  /* Below the HUD's top rows, still above the road. */
+  .banner {
+    top: 31%;
+  }
+
+  .standings-table {
+    font-size: 13px;
+  }
+
+  .standings-table th:nth-child(5),
+  .standings-table td:nth-child(5) {
+    display: none;
+  }
+
+  .standings-table td,
+  .standings-table th {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+
+/* A short landscape phone: a slimmer top bar, the HUD tucked into the corners. */
+@media (max-height: 480px) {
+  .game-topbar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .hud {
+    inset: 6px 8px auto 8px;
+  }
+
+  .stick-zone {
+    width: 45%;
+    height: 85%;
+  }
+
+  .tbtn-use {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* Just under the HUD's top row: the stage is short. */
+  .banner {
+    top: 76px;
+    transform: translateX(-50%);
+  }
+
+  .banner-small {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+
+  /* No room for the keys hint without covering the road. */
+  .keys-hint {
+    display: none;
+  }
+
+  .banner-big {
+    font-size: clamp(36px, 8vh, 64px);
+  }
+
+  .place b {
+    font-size: 26px;
+  }
+
+  .best-lap {
+    display: none;
+  }
+
+  .board {
+    font-size: 11px;
+  }
+
+  .board li {
+    padding: 0 4px;
+  }
+
+  .board li.extra {
+    display: none;
+  }
+
+  /* The map beside the order, not above it: the stage is short. */
+  .map,
+  .stage.touching .map {
+    top: 6px;
+    right: 8px;
+    bottom: auto;
+    width: auto;
+    height: 74px;
+  }
+
+  .hud-right,
+  .stage.touching .hud-right {
+    padding-top: 0;
+    padding-right: 128px;
+  }
+
+  /* Your panel at the right edge, above the Use button. */
+  .stage.touching .me-panel {
+    top: auto;
+    left: auto;
+    right: calc(8px + env(safe-area-inset-right));
+    bottom: calc(110px + env(safe-area-inset-bottom));
+    max-width: 190px;
+  }
+}

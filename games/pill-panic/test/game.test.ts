@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { newBrain, think } from "../src/shared/ai";
 import { Bottle } from "../src/shared/bottle";
 import { COUNTDOWN_MS, INTERMISSION_MS, LOOP_MS, TICK_MS, virusCount } from "../src/shared/constants";
@@ -235,6 +235,14 @@ function browser(t: ReturnType<typeof setup>, pid: string) {
 
 describe("solo", () => {
   it("goes up a level each time the bottle is cleared, until the player tops out", () => {
+    // The rounds' seeds are pinned: on some bottles the scripted player tops out before it
+    // clears level 1, and this test is about what happens when it does clear it.
+    let n = 2;
+    const pinned = vi.spyOn(crypto, "getRandomValues").mockImplementation((a) => {
+      if (a instanceof Uint32Array) for (let i = 0; i < a.length; i++) a[i] = Math.imul(n++, 0x9e3779b1) >>> 0;
+      return a;
+    });
+    onTestFinished(() => pinned.mockRestore());
     const t = setup();
     const ann = t.human("Ann");
     t.act((g) => g.updateSettings(ann.id, { level: 0, speed: "hi", wins: 1 }));

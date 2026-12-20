@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Slippery Slope</title>
+    <meta name="description" content="A downhill sled race for 1 to 8 players: tuck for speed, hop the logs, fly the kickers and land them straight. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Slippery Slope" />
+    <meta property="og:description" content="Sleds racing from the top of the mountain to the bottom, for 1 to 8 players. Tuck, hop the logs, fly the kickers and land them straight." />
+    <meta property="og:url" content="https://warrick.games/slippery-slope/" />
+    <meta property="og:image" content="https://warrick.games/slippery-slope/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Slippery Slope: sleds racing down a snowy mountain." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#16263f" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Slippery Slope <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <div class="labels" id="labels"></div>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="place-panel" id="place-panel" hidden>
+              <div class="place"><b id="place-big"></b><span id="place-of"></span></div>
+              <div class="best" id="best"></div>
+            </div>
+          </div>
+          <div class="hud-mid">
+            <div class="hud-chip clock-chip">
+              <span class="clock" id="hud-clock">0:00.00</span>
+              <span class="clock-sub" id="hud-sub"></span>
+            </div>
+          </div>
+          <div class="hud-right">
+            <ol class="board" id="board" aria-label="The order" hidden></ol>
+          </div>
+        </div>
+
+        <div class="strip" id="strip" role="img" hidden></div>
+
+        <div class="me-panel" id="me-panel" hidden>
+          <div class="speed"><b id="speed">0</b><span>km/h</span></div>
+          <div class="ride" id="ride"></div>
+          <div class="timer timer-boost" id="t-boost" hidden>
+            <span class="timer-label"></span>
+            <span class="timer-bar"><i></i></span>
+          </div>
+          <div class="timer timer-safe" id="t-safe" hidden>
+            <span class="timer-label"></span>
+            <span class="timer-bar"><i></i></span>
+          </div>
+        </div>
+
+        <div class="banner" id="banner" hidden>
+          <div class="banner-big" id="banner-big"></div>
+          <div class="banner-small" id="banner-small"></div>
+        </div>
+
+        <div class="notice" id="watching" hidden></div>
+
+        <p class="keys-hint" id="keys-hint" hidden>
+          <kbd>←</kbd><kbd>→</kbd> steer · <kbd>↑</kbd><kbd>W</kbd> tuck · <kbd>↓</kbd><kbd>S</kbd> brake · <kbd>Space</kbd> hop · brake while turning to slide
+        </p>
+
+        <div class="touch" id="touch" hidden>
+          <div class="stick-zone" id="stick-zone">
+            <div class="stick" id="stick"><i id="stick-knob"></i></div>
+            <span class="stick-hint">Slide left/right to steer · push up to tuck · pull down to brake</span>
+          </div>
+          <div class="tbtn tbtn-hop" id="btn-hop" role="button" aria-label="Hop">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 27h24M13 21l7-9 7 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Hop</span>
+          </div>
+        </div>
+
+        <aside class="chat-dock" id="chat-dock">
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- After each race -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <p class="best-line" id="results-best"></p>
+          <table class="standings-table">
+            <thead>
+              <tr><th></th><th>Rider</th><th>Time</th><th>Top speed</th><th>Wipeouts</th><th>Wins</th></tr>
+            </thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/boot.ts"></script>
+  </body>
+</html>

@@ -39,7 +39,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Slippery Slope | `/slippery-slope/` | `games/slippery-slope` | live | 5204 |
 | Chalk Up | `/chalk-up/` | `games/chalk-up` | live | 5200 |
 | Keep Away | `/keep-away/` | `games/keep-away` | not deployed yet | 5208 |
-| Hot Streak | `/hot-streak/` | `games/hot-streak` | not deployed yet | 5206 |
+| Hot Streak | `/hot-streak/` | `games/hot-streak` | live | 5206 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

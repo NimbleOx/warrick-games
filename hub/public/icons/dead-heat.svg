@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <clipPath id="tile"><rect width="32" height="32" rx="6"/></clipPath>
+  <rect width="32" height="32" rx="6" fill="#271204"/>
+  <g clip-path="url(#tile)">
+    <path d="M-1 25H10V33H-1ZM21 25H33V33H21Z" fill="#4c290e"/>
+    <path d="M-1 25H10M21 25H33" stroke="#b05a03" stroke-width="2"/>
+    <rect x="10" y="29" width="11" height="4" fill="#04877c"/>
+    <path d="M10 29H21" stroke="#0cc8b9" stroke-width="1.5"/>
+  </g>
+  <path d="M23 24L25.25 18.5L27.5 24Z" fill="#ffd9c1"/>
+  <path d="M4 21.5C5.5 18 7.5 15.5 9.5 14" stroke="#b05a03" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="0.1 3.2"/>
+  <path d="M14.5 18.5L12 21.5M18.5 18.5L21 20" stroke="#ffd9c1" stroke-width="2" stroke-linecap="round"/>
+  <rect x="13" y="13.5" width="7" height="5.5" rx="1" fill="#b05a03"/>
+  <path d="M12.5 6L13.5 3L16 5.5Z" fill="#ff8c2b"/>
+  <rect x="11.5" y="5" width="10" height="9" rx="2" fill="#ff8c2b"/>
+  <rect x="16.25" y="8" width="1.5" height="3.25" fill="#0b0d17"/>
+  <rect x="19" y="8" width="1.5" height="3.25" fill="#0b0d17"/>
+</svg>

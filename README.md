@@ -27,7 +27,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Bump Start | `/bump-start/` | `games/bump-start` | live | 5191 |
 | Fender Bender | `/fender-bender/` | `games/fender-bender` | live | 5192 |
 | Bow Out | `/bow-out/` | `games/bow-out` | live | 5193 |
-| Dead Heat | `/dead-heat/` | `games/dead-heat` | in development | 5194 |
+| Dead Heat | `/dead-heat/` | `games/dead-heat` | live | 5194 |
 | Leg Up | `/leg-up/` | `games/leg-up` | in development | 5202 |
 | Tee Off | `/tee-off/` | `games/tee-off` | live | 5203 |
 | Tail Spin | `/tail-spin/` | `games/tail-spin` | live | 5197 |

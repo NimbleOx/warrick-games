@@ -137,6 +137,6 @@ export const TOW = {
   /** `tow` rises to 1 over this many ticks in a tow, and falls to 0 over this many out of one. */
   rise: 30,
   fall: 50,
-  /** At full tow, the square drag's share taken off a tucked sled (about 29% more terminal speed; none sitting up). */
-  drag: 0.4,
+  /** At full tow, the square drag's share taken off a tucked sled (about 15% more terminal speed; none sitting up). */
+  drag: 0.25,
 };

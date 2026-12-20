@@ -2,8 +2,8 @@ import type { CpuLevel } from "@warrick/kit/shared/protocol";
 import { datan2, dsin, wrapAngle } from "@warrick/kit/shared/dmath";
 import { rngStep } from "@warrick/kit/shared/rng";
 import { secs } from "./constants";
-import { firstObstacle, iceAt, pointAt, sampleAt, segAt, type Course, type CoursePoint } from "./courses";
-import { AIR, angleTo, forwardSpeed, isFlying, packInput, speedOf, TOW, TUNE, type Sled, type World } from "./sim";
+import { firstObstacle, iceAt, MAX_OBSTACLE_R, pointAt, sampleAt, segAt, type Course, type CoursePoint } from "./courses";
+import { AIR, angleTo, dist, forwardSpeed, isFlying, packInput, speedOf, TOW, TUNE, type Sled, type World } from "./sim";
 
 /**
  * CPU riders. A pilot thinks every few ticks and holds its input between.
@@ -20,7 +20,8 @@ import { AIR, angleTo, forwardSpeed, isFlying, packInput, speedOf, TOW, TUNE, ty
  * 2. In the air: line the nose up with the way it's travelling (off by its landing error), for a
  *    straight landing.
  * 3. Getting going: stopped, stuck or turned round, it steers for its line just ahead (round the
- *    side of whatever is in the way) and paddles.
+ *    side of whatever is in the way) and paddles; pressed against something beside it, straight
+ *    down the run from where it is.
  * 4. Where across the run to be: its line plus its lane, which wanders (off the start, the lane it's
  *    in on the grid for a while); then, last one wins, a gate,
  *    kicker or patch of ice ahead worth going for (`aims`: only if it can get there, in a gentle
@@ -337,11 +338,16 @@ function thought(p: Pilot, world: World, s: Sled, skill: Skill): number {
     p.passing = 0;
     // A point close ahead on its line: against a log or a bank, that turns it to slide along and off it.
     // If an obstacle stands between, a clear way round it (if none is, its line all the same).
+    // Pressed against something beside it with nothing in front (the end of a log, with its line lying
+    // through the log): straight down the run from where it is, which slides it off.
     const reach = c.half - TUNE.radius - 16;
     const ahead = s.along + UNSTICK_LOOK;
     const line = clamp(wayAt(c, ahead), -reach, reach);
     let to = line;
-    if (!chordClear(c, s, ahead, line)) {
+    if (pressedBeside(c, s, ahead)) {
+      const edge = c.wall - TUNE.radius - 8;
+      to = clamp(s.d, -edge, edge);
+    } else if (!chordClear(c, s, ahead, line)) {
       const near = clamp(s.d - UNSTICK_SIDE, -reach, reach);
       const far = clamp(s.d + UNSTICK_SIDE, -reach, reach);
       const [first, second] = line < s.d ? [near, far] : [far, near];
@@ -602,6 +608,25 @@ function chordClear(c: Course, s: Sled, along: number, d: number): boolean {
     if (Math.abs(o.d - at) < o.r + R + 4) return false;
   }
   return true;
+}
+
+/**
+ * Whether the sled is touching an obstacle that's beside it (not in its way down the run), with none
+ * in its way as far as `along`: then straight down the run slides it off, where a turn across the
+ * run would press it on.
+ */
+function pressedBeside(c: Course, s: Sled, along: number): boolean {
+  const R = TUNE.radius;
+  const list = c.obstacles;
+  let touching = false;
+  for (let i = firstObstacle(c, s.along - MAX_OBSTACLE_R - R - 4); i < list.length && list[i].along <= along; i++) {
+    const o = list[i];
+    const across = Math.abs(o.d - s.d);
+    const inWay = across < o.r + R - 4;
+    if (inWay && o.along >= s.along) return false;
+    if (!inWay && dist(o.x, o.y, s.x, s.y) < o.r + R + 3) touching = true;
+  }
+  return touching;
 }
 
 const trafficOut = { moved: false, d: 0, lift: false, brake: false };

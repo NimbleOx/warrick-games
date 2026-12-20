@@ -12,7 +12,7 @@ The hub deploys with the `cf` command, as the games do. `cloudflare.config.ts` h
 - Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`, `/studio/`).
 - Unknown paths get `public/404.html`.
 - When a game goes live, give its card in `public/index.html` the title link (`<a class="game-link" href="/<name>/">`), which covers the whole card. A game with solo play also gets a Solo button beside Play (`<a class="tag tag-solo" href="/<name>/solo">`), which starts a solo game straight away (see the kit's README).
-- The page has two tiers, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`); every other game is Arcade. Arcade cards are the `<div class="game live">` cards in `<ul class="games">`, each with an icon (below).
+- The page has three sections, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**, then **Tabletop**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`). The other games are split by how they play: board, card and dice games played a turn at a time go in Tabletop, and everything else (real-time games, and turn-based ones that play like a video game, such as Crater Club) goes in Arcade. Arcade and Tabletop use the same cards: `<div class="game live">` in that section's `<ul class="games">`, each with an icon (below).
 - Before attaching a custom domain, check DNS against the zone's authoritative nameservers (`dig @mina.ns.cloudflare.com <name>`), not the local resolver, which caches the "doesn't exist" answer for 30 minutes.
 
 ## Studio cards

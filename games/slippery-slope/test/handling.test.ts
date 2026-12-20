@@ -9,6 +9,7 @@ import {
   TUNE,
   facingCourse,
   forwardSpeed,
+  overLog,
   packInput,
   speedOf,
   steerOf,
@@ -211,6 +212,37 @@ describe("the snow", () => {
       expect(s.along, `behind the tree, input ${bits}`).toBeGreaterThan(tree.along + 100);
       expect(s.falls, `behind the tree, input ${bits}`).toBe(0);
     }
+  });
+
+  it("lets a slow sled clamber over a log: at rest behind one it's soon past, whatever it holds, and a fast one still wipes out", () => {
+    // The log's circle nearest the middle of the piste.
+    const log = BLOCKED.obstacles.filter((o) => o.kind === "log").reduce((a, o) => (Math.abs(o.d) < Math.abs(a.d) ? o : a));
+    const touching = log.along - log.r - TUNE.radius;
+    for (const bits of [0, TUCK, IN_HOP, packInput(1, true, false, false)]) {
+      const s = sledOn(BLOCKED, touching, log.d, 0, 0);
+      let over = 0;
+      let fastest = 0;
+      let ticks = 0;
+      while (s.along < log.along + 60 && ticks < 600) {
+        // A hop is a press: a tap every 0.7 s.
+        stepSled(s, bits === IN_HOP && ticks % 42 >= 6 ? 0 : bits, BLOCKED, ticks);
+        ticks++;
+        if (overLog(s, BLOCKED)) {
+          over++;
+          fastest = Math.max(fastest, speedOf(s));
+        }
+      }
+      const tag = `input ${bits}`;
+      expect(ticks, tag).toBeLessThan(150);
+      expect(over, tag).toBeGreaterThan(20);
+      expect(fastest, tag).toBeLessThan(TUNE.clamberTop);
+      expect(s.falls, tag).toBe(0);
+    }
+    // Ridden into at speed, a log is still a wipeout.
+    const fast = sledOn(BLOCKED, log.along - 200, log.d, 400, 0);
+    ride(fast, 0, 60, BLOCKED);
+    expect(fast.falls).toBe(1);
+    expect(TUNE.clamber).toBeLessThan(TUNE.clamberTop);
   });
 
   it("still makes hitting the bank hard cost: the turn along it is for a slow sled only", () => {

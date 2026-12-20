@@ -17,7 +17,7 @@ It runs entirely on Cloudflare: a Worker serves the client and the API, and each
 - **Kickers** are snow ramps: ride over one and you take off, further the faster you're going. Land it straight (pointing the way you're travelling) and you get a burst of speed; land it sideways and you wipe out. In the air you can't hop and can only turn a little.
 - **Speed gates** (a pair of flags with chevrons on the snow) give a burst of speed. **Ice** is fast, but the runners hardly grip, so you can't turn on it.
 - **Slipstream:** tuck in close behind another sled, in line with it, and you get a tow: less drag while you stay tucked, enough to close up and pull out to pass. Bumping another sled only pushes you both.
-- **You're never stuck.** A snow bank turns a slow sled along it, and a slow sled resting against a tree or rock slips round it, so running into either only costs you time. A log you hop, or steer round.
+- **You're never stuck.** A snow bank turns a slow sled along it, and a slow sled resting against a tree or rock slips round it, so running into either only costs you time. A log you hop; hit one and you wipe out, but a sled going slowly isn't stopped by it and clambers over at a crawl, so you're never left sitting behind one.
 - **Three courses** (the host picks): **Marmot Meadow** (a green run: broad sunny sweeps with room to learn), **Owlwood** (a blue run: twisting down through the pines, with logs to hop) and **Frostbite Face** (a black run: steep, icy and fast under a dusk sky, with big kickers).
 - **A race** is a 3-second countdown at the gate, then one run. The grid is dealt at random each race, and at GO everyone gets a push-off.
 - **Finishing:** first over the line wins. Once the first sled finishes, everyone else has 30 seconds; then the race ends and whoever is still on the hill is placed by how far down they got. A finished sled slides to a stop in the run-out as a ghost. Wins are counted across races in the room.
@@ -41,7 +41,7 @@ To try a two-player race in one browser, open the second player at `http://p2.lo
 
 **Dev aids.** `?local` plays a race in the browser against CPUs, with no room (`&delay=` adds that many ms each way, `&course=<id>` and `&sleds=` set the race). `?view` shows the 3D view on its own over a CPU race, with no HUD (`&course=`, `&focus=<slot>`, `&mode=chase|overview|cinematic|intro`, `&sleds=`, `&seed=`, `&demo=1` to force wipeouts, air and bursts, `&pause=1` to step it from `__view.frame()`). The kit's `?lag=150` adds lag to the real room. In the console, `__sl` reaches the app, the shell, the view and the controls: `__sl.hold(bits)` rides your sled, and `__sl.frame()` draws a frame when the page gets no animation frames (a hidden preview pane).
 
-**Tests.** `test/courses.test.ts` checks every course keeps the rules (the bends' radius, no two stretches too close, the run's length and steepness, the grid behind the gate, every feature inside the banks, and a way through on the ground from gate to line). The simulation's tests check the handling (speeds by steepness and tuck, the brake, carving, grip and sliding, powder, banks, ice, the paddle), the air (hops, kickers, clearing a log and a rock, straight and sideways landings), wipeouts, bumps, the tow, speed gates, finishing, the finish window and the cap, and that the same seed and inputs give the same race. `test/protocol.test.ts` checks a sled survives the frame. `test/predict.test.ts` checks your own sled runs ahead of the room, agrees with it (in the air and through a wipeout too) and takes corrections. `test/ai.test.ts` checks the CPUs finish every course, order by level, recover when stopped, turned uphill, pinned on a bank or pressed against the end of a log, dodge and hop, land kickers straight, repeat from their seeds and never read what a player couldn't see. `test/room.test.ts` runs the real room with fake sockets and timers: starting (solo, alone against the clock, two humans), inputs, frames, dropping out and coming back, leaving, joining late, a whole race to the results, shared places, a restart and a wake mid-race, and the results.
+**Tests.** `test/courses.test.ts` checks every course keeps the rules (the bends' radius, no two stretches too close, the run's length and steepness, the grid behind the gate, every feature inside the banks, and a way through on the ground from gate to line). The simulation's tests check the handling (speeds by steepness and tuck, the brake, carving, grip and sliding, powder, banks, slipping round a tree or rock, clambering over a log, ice, the paddle), the air (hops, kickers, clearing a log and a rock, straight and sideways landings), wipeouts, bumps, the tow, speed gates, finishing, the finish window and the cap, and that the same seed and inputs give the same race. `test/protocol.test.ts` checks a sled survives the frame. `test/predict.test.ts` checks your own sled runs ahead of the room, agrees with it (in the air and through a wipeout too) and takes corrections. `test/ai.test.ts` checks the CPUs finish every course, order by level, recover when stopped, turned uphill, pinned on a bank or pressed against the end of a log, dodge and hop, land kickers straight, repeat from their seeds and never read what a player couldn't see. `test/room.test.ts` runs the real room with fake sockets and timers: starting (solo, alone against the clock, two humans), inputs, frames, dropping out and coming back, leaving, joining late, a whole race to the results, shared places, a restart and a wake mid-race, and the results.
 
 ## Measuring the CPUs
 
@@ -59,11 +59,11 @@ It runs CPU-only races on pinned seeds (`test/measure/`, with its own vitest con
 | | | Normal | 60.15 | 60.10 | 58.42 | 65.02 | 0 | +7.3% | +9.5% |
 | | | Easy | 67.60 | 67.90 | 65.75 | 70.78 | 0 | +13.0% | +23.7% |
 | Owlwood | 59.10 (1.25) | Hard | 62.28 | 62.13 | 61.72 | 65.72 | 0 | | +5.1% |
-| | | Normal | 67.17 | 66.67 | 65.45 | 72.92 | 0 | +7.3% | +12.8% |
-| | | Easy | 76.23 | 76.23 | 73.80 | 82.50 | 0 | +14.3% | +29.0% |
+| | | Normal | 67.17 | 66.67 | 65.45 | 71.30 | 0 | +7.3% | +12.8% |
+| | | Easy | 76.23 | 76.23 | 73.80 | 82.35 | 0 | +14.3% | +29.0% |
 | Frostbite Face | 63.63 (1.55) | Hard | 67.58 | 67.32 | 66.87 | 69.10 | 0 | | +5.8% |
 | | | Normal | 72.63 | 71.70 | 70.33 | 80.02 | 0 | +6.5% | +12.7% |
-| | | Easy | 79.32 | 79.35 | 76.83 | 90.85 | 0 | +10.7% | +24.7% |
+| | | Easy | 79.32 | 79.35 | 76.83 | 85.88 | 0 | +10.7% | +24.7% |
 
 **On the way down**, in the same fields. "Straight" is the share of kickers taken that were landed straight.
 
@@ -74,10 +74,10 @@ It runs CPU-only races on pinned seeds (`test/measure/`, with its own vitest con
 | Marmot | Easy | 0.09 | 40/7/0/0 | 1.96 | 62% | 3.39 | 0.00 | 37% | 0.0% | 0.0% |
 | Owlwood | Hard | 0.00 | 0/1/0/0 | 1.92 | 100% | 3.76 | 0.01 | 64% | 0.0% | 0.0% |
 | Owlwood | Normal | 0.09 | 7/37/7/0 | 1.87 | 100% | 3.73 | 0.01 | 60% | 0.0% | 0.0% |
-| Owlwood | Easy | 0.28 | 22/83/47/0 | 1.93 | 59% | 2.96 | 0.00 | 46% | 0.0% | 0.0% |
+| Owlwood | Easy | 0.28 | 22/83/46/0 | 1.93 | 59% | 2.96 | 0.00 | 46% | 0.0% | 0.0% |
 | Frostbite | Hard | 0.01 | 2/5/0/0 | 3.97 | 100% | 2.64 | 0.15 | 60% | 0.0% | 0.0% |
 | Frostbite | Normal | 0.09 | 13/24/9/0 | 3.93 | 100% | 2.46 | 0.20 | 53% | 0.2% | 0.0% |
-| Frostbite | Easy | 0.43 | 73/75/82/0 | 2.81 | 61% | 0.86 | 0.00 | 43% | 0.4% | 0.2% |
+| Frostbite | Easy | 0.42 | 72/74/83/0 | 2.80 | 61% | 0.85 | 0.00 | 43% | 0.4% | 0.1% |
 
 **Strength by level:** 300 races of 2 Easy, 2 Normal and 2 Hard, the grid dealt at random, the three courses in turn.
 

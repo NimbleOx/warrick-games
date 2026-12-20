@@ -37,6 +37,7 @@ import {
   WIPE,
   facingCourse,
   isFlying,
+  overLog,
   progress,
   speedOf,
   steerOf,
@@ -740,6 +741,10 @@ function rideText(me: Sled, c: Course): { text: string; kind: string } {
   } else if (inPowder(c, me.d)) {
     parts.push("In powder: slow");
     kind = "powder";
+  }
+  if (overLog(me, c)) {
+    parts.push("Over a log: slow");
+    kind = kind || "powder";
   }
   if (me.last & IN_BRAKE) parts.push("Braking");
   else if (me.last & IN_TUCK) parts.push(v < PADDLE.top ? "Paddling" : "Tucked");

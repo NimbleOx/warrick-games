@@ -636,6 +636,24 @@ function features(s: Sled, c: Course, before: number, events?: SimEvent[]): void
  * flashing), and pushed out of them. With `slips` (it isn't being steered), a slow sled pressed
  * against one in its way slips round it.
  */
+/** Whether a sled is slow enough to clamber over a log instead of being stopped by it. */
+function clambers(s: Sled): boolean {
+  return speedOf(s) < TUNE.clamberTop;
+}
+
+/** Whether a sled is clambering over a log now: slow, below the log's height and on it (the HUD says so). */
+export function overLog(s: Sled, c: Course): boolean {
+  if (!clambers(s)) return false;
+  const reach = MAX_OBSTACLE_R + TUNE.radius;
+  const list = c.obstacles;
+  for (let i = firstObstacle(c, s.along - reach); i < list.length && list[i].along <= s.along + reach; i++) {
+    const o = list[i];
+    if (o.kind !== "log" || s.z >= o.h) continue;
+    if (dist(s.x, s.y, o.x, o.y) < o.r + TUNE.radius) return true;
+  }
+  return false;
+}
+
 function obstacles(s: Sled, c: Course, slips: boolean, events?: SimEvent[]): void {
   const R = TUNE.radius;
   const list = c.obstacles;
@@ -655,6 +673,16 @@ function obstacles(s: Sled, c: Course, slips: boolean, events?: SimEvent[]): voi
     }
     const nx = dx / d;
     const ny = dy / d;
+    // A log is low: a slow sled isn't stopped by it, but clambers over, held to a crawl while it
+    // does. So a sled at rest behind a log (after a wipeout on it, say) is never left there.
+    if (o.kind === "log" && clambers(s)) {
+      const v = speedOf(s);
+      if (v > TUNE.clamber) {
+        s.vx *= TUNE.clamber / v;
+        s.vy *= TUNE.clamber / v;
+      }
+      continue;
+    }
     // A knock wipes it out, glancing off down the run to the side it hit on; a touch (pressed
     // against it, a graze) only blocks it.
     const knocked = -(s.vx * nx + s.vy * ny) > WIPE.minSpeed && wipeOut(s, CAUSE_OF[o.kind], events);

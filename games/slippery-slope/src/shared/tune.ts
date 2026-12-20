@@ -72,6 +72,9 @@ export const TUNE = {
   bankTurnTop: 400,
   /** Pressed against an obstacle in its way, a slow sled slips round it this fast across the run (units a second), with the same fade. */
   slipRound: 90,
+  /** A sled slower than `clamberTop` isn't stopped by a log: it clambers over it, held to `clamber` while it does (units a second). */
+  clamber: 70,
+  clamberTop: 120,
   /** Sled against sled: restitution, a little extra push apart (units a second), and how far apart in height they pass. */
   bumpBounce: 0.3,
   bumpPush: 30,

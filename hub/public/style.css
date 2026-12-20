@@ -134,22 +134,27 @@ a:focus-visible {
 
 /* ------------------------------------------------------------ studio cards */
 
-/* One wide card per row, led by a 16:9 picture of the game. */
+/* Two cards to a row (one on a narrow screen), each led by a 16:9 picture of the game. */
 .studio-games {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+/* Cards in a row are the same height, whatever the length of their text. */
+.studio-games > li {
+  display: grid;
 }
 
 .studio-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 28px;
-  padding: 14px 28px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 12px 20px;
   background: linear-gradient(135deg, #1c2140, #131729 60%);
   border: 1px solid #343c66;
   border-radius: 18px;
@@ -171,6 +176,13 @@ a:focus-visible {
   background: #1b2a5c;
 }
 
+.studio-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+}
+
 .studio-kind {
   margin: 0 0 6px;
   font-size: 12px;
@@ -182,7 +194,7 @@ a:focus-visible {
 
 .studio-card h2 {
   margin: 0 0 10px;
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: 28px;
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -192,13 +204,15 @@ a:focus-visible {
 .studio-blurb {
   margin: 0 0 20px;
   color: #b4bad8;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
+/* At the foot of the card, so a row's buttons line up. */
 .studio-card .actions {
   grid-column: auto;
   gap: 10px;
+  margin-top: auto;
 }
 
 .studio-card .tag {
@@ -246,18 +260,8 @@ a:focus-visible {
 }
 
 @media (max-width: 720px) {
-  .studio-card {
+  .studio-games {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 12px 12px 20px;
-  }
-
-  .studio-body {
-    padding: 0 8px;
-  }
-
-  .studio-blurb {
-    font-size: 15px;
   }
 }
 

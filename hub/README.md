@@ -17,9 +17,9 @@ The hub deploys with the `cf` command, as the games do. `cloudflare.config.ts` h
 
 ## Studio cards
 
-A Studio card is wide and led by a picture of the game. Copy Bump Start's in `public/index.html`:
+A Studio card is led by a picture of the game, with its text below. Copy Bump Start's in `public/index.html`:
 
-- `<div class="studio-card">` in a `<li>` of `<ul class="studio-games">`, one card to a row. Inside, in order: the picture, then `.studio-body` with the kicker (`<p class="studio-kind">`, two to four words on what kind of game it is), the title link (`<h2><a class="game-link" href="/<name>/">`, which covers the whole card, as on arcade cards), the description (`<p class="studio-blurb">`, two sentences at most) and the actions (Play, and Solo for a game with solo play, the same `tag-play` and `tag-solo` as arcade cards).
+- `<div class="studio-card">` in a `<li>` of `<ul class="studio-games">`, two cards to a row (one on a screen 720px wide or narrower). Inside, in order: the picture, then `.studio-body` with the kicker (`<p class="studio-kind">`, two to four words on what kind of game it is), the title link (`<h2><a class="game-link" href="/<name>/">`, which covers the whole card, as on arcade cards), the description (`<p class="studio-blurb">`, two sentences at most) and the actions (Play, and Solo for a game with solo play, the same `tag-play` and `tag-solo` as arcade cards).
 - No icon tile and no pixel font: the card is set in Nunito, Studio's face, loaded with the page's other fonts.
 - The share-card script (`npm run share-cards`) reads the picture, kicker and title from the card, so keep those class names.
 

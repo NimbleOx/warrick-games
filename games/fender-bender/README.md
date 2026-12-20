@@ -4,7 +4,7 @@ A multiplayer, browser-based bumper-kart battle arena for up to 8 players. Every
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object that runs the round in real time.
 
-**Status: in development, not deployed.** The simulation, the room, the CPU drivers (easy, normal, hard) and the 3D screen are built and play together. The hub card and the sharing card (`og.png`) come after its first deploy.
+**Status: live** at https://warrick.games/fender-bender/.
 
 ## Playing
 

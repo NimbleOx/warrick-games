@@ -7,6 +7,7 @@
   "exports": {
     "./style.css": "./src/client/style.css",
     "./style-studio.css": "./src/client/style-studio.css",
+    "./style-tabletop.css": "./src/client/style-tabletop.css",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./vite": "./src/vite.ts",
     "./shared/*": "./src/shared/*.ts",

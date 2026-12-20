@@ -1,4 +1,4 @@
-@import "@warrick/kit/style.css";
+@import "@warrick/kit/style-tabletop.css";
 
 /* Depth Charge's colours: a sonar room. Deep navy water, phosphor green, amber for hits. */
 :root {
@@ -27,6 +27,11 @@
   --logo-deep: #0b3a2c;
   --logo-glow: rgb(60 240 160 / 0.35);
   --code-shade: #1f8f66;
+  /* The Tabletop theme's own: the cloth its buttons are mixed from, and a steel rail with an amber line. */
+  --cloth: #0c2a38;
+  --rail: #123a48;
+  --rail-2: #08202c;
+  --brass: #ffb547;
 
   /* The game's own. */
   --water: #06202d;
@@ -109,7 +114,8 @@
 
 .clock {
   font-family: var(--pixel);
-  font-size: 12px;
+  font-weight: 800;
+  font-size: 18px;
   color: var(--phosphor);
   padding: 4px 8px;
   border: 2px solid var(--line-2);
@@ -178,8 +184,8 @@
 .pane-head h2 {
   margin: 0;
   font-family: var(--pixel);
-  font-size: 10px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--logo);
@@ -565,7 +571,8 @@
   border: 2px solid var(--amber);
   border-radius: 6px;
   font-family: var(--pixel);
-  font-size: clamp(10px, 2.6vw, 14px);
+  font-weight: 800;
+  font-size: clamp(15px, 3.6vw, 21px);
   line-height: 1.5;
   color: var(--amber);
   text-align: center;
@@ -758,7 +765,8 @@ kbd {
 
   .tab-name {
     font-family: var(--pixel);
-    font-size: 9px;
+    font-weight: 800;
+    font-size: 14px;
     color: var(--logo);
     overflow: hidden;
     text-overflow: ellipsis;

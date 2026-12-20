@@ -20,9 +20,10 @@ export interface BoardScene {
   showLast?: boolean;
 }
 
-const BG = "#0d1120";
-const GRID = "#1a2140";
-const FRAME = "#2a3152";
+// A dark slate that sits on the table's felt (the stylesheet's --board is the same colour).
+const BG = "#0d1615";
+const GRID = "#1c2a28";
+const FRAME = "#31443f";
 const OK = "#5ce65c";
 const BAD = "#ff4d5e";
 

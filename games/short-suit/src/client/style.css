@@ -1,4 +1,4 @@
-@import "@warrick/kit/style.css";
+@import "@warrick/kit/style-tabletop.css";
 
 /*
  * Short Suit: a tailor's workshop. The table is a green cutting mat with a chalk grid and a tape
@@ -24,6 +24,8 @@
   --logo-shade: #b4432c;
   --logo-deep: #3b160e;
   --code-shade: #8a3423;
+  /* The Tabletop theme mixes its buttons from this. */
+  --cloth: #212a25;
   --field: #0d110f;
   --btn-hover: #29332d;
   --placeholder: #66726a;
@@ -93,8 +95,8 @@ span.s3,
 
 .chalk {
   font-family: var(--pixel);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--chalk);
   letter-spacing: 0.02em;
   text-shadow:
@@ -349,7 +351,8 @@ span.s3,
   background: var(--pin);
   color: #fff;
   font-family: var(--pixel);
-  font-size: calc(var(--w) * 0.11);
+  font-weight: 800;
+  font-size: calc(var(--w) * 0.16);
   line-height: 1.2;
 }
 
@@ -924,7 +927,8 @@ span.s3,
   top: 30%;
   transform: translateX(-50%);
   font-family: var(--pixel);
-  font-size: 15px;
+  font-weight: 800;
+  font-size: 22px;
   color: #ff6f86;
   text-shadow: 2px 2px 0 #3a0710;
   pointer-events: none;
@@ -966,7 +970,8 @@ span.s3,
 
 .clock {
   font-family: var(--pixel);
-  font-size: 12px;
+  font-weight: 800;
+  font-size: 18px;
   color: var(--text);
 }
 

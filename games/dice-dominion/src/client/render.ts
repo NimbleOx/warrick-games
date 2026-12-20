@@ -305,7 +305,7 @@ export class MapView {
     const pct = Math.round(chance * 100);
     const text = chance >= 1 ? "100%" : pct >= 100 ? ">99%" : chance > 0 && pct <= 0 ? "<1%" : `${pct}%`;
     const size = Math.max(10, Math.min(14, this.scale * 1.1));
-    ctx.font = `600 ${size}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = `700 ${size}px "Cabin", "Gill Sans", system-ui, sans-serif`;
     const w = ctx.measureText(text).width + 8;
     const h = size + 5;
     const x = p.x - w / 2;
@@ -345,7 +345,7 @@ export function drawStack(ctx: CanvasRenderingContext2D, x: number, y: number, n
   // On small maps the cubes are hard to count, so say how many.
   if (r < 9) {
     const size = labelSize(d);
-    ctx.font = `700 ${size}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = `700 ${size}px "Cabin", "Gill Sans", system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = 3;

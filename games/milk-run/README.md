@@ -4,11 +4,11 @@ A multiplayer, browser-based lap racer for up to 8 players. Everyone drives a so
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object that runs the race in real time.
 
-**Status: not deployed yet.** It will be at https://warrick.games/milk-run/.
+**Status: live** at https://warrick.games/milk-run/.
 
 ## Playing
 
-- **Create game** gives you a code like `K7Q2M` and a link like `https://warrick.games/milk-run/g/K7Q2M`. Send either one to your friends. The link `https://warrick.games/milk-run/solo` (the hub's Solo button, once it has a card) starts a race on your own straight away, against CPU floats.
+- **Create game** gives you a code like `K7Q2M` and a link like `https://warrick.games/milk-run/g/K7Q2M`. Send either one to your friends. The link `https://warrick.games/milk-run/solo` (the hub's Solo button) starts a race on your own straight away, against CPU floats.
 - **Keyboard:** ↑ / W for gas, ↓ / S to brake (and reverse once stopped), ← → / A D to steer. Space (or Shift, Enter or X) uses what you hold. Brake while steering at speed and the back slides out. The camera sits behind your float, so steering is always its own left and right.
 - **Touch:** a thumb stick on the left steers by how far you push it left or right, with the gas on while it's out; pull it down to brake. A Use button sits on the right. A gamepad works too.
 - **The track** is a loop of road with a grass verge each side and a wall beyond it. The road is fast (top speed 600), the verge slows a float to about half that, and a wall bounces it back. There are no shortcuts.

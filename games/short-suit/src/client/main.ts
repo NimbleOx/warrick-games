@@ -203,8 +203,9 @@ function onReset(): void {
 function onMessage(msg: ServerMsg): void {
   switch (msg.t) {
     case "hand":
-      // Keep the newest; it's only shown while it matches the state's hand.
-      if (!app.hand || msg.hand >= app.hand.hand) app.hand = msg;
+      // Keep the latest, whatever its number: a new game starts again at hand 1. It's only shown
+      // while it matches the state's hand.
+      app.hand = msg;
       if (msg.pass && passing.value?.hand === msg.hand) passing.settle();
       rerender();
       break;
@@ -230,6 +231,11 @@ function onState(s: GameState, prev: GameState | null): void {
     app.handEndClosed = 0;
     onScreen("lobby");
     return;
+  }
+  if (prev && (prev.phase === "gameover" || s.hand < prev.hand)) {
+    // A new game counts its hands from 1 again, so nothing kept by hand number may carry over.
+    app.handEndClosed = 0;
+    app.readySent = 0;
   }
   if (app.pickedFor !== s.hand) {
     app.pickedFor = s.hand;

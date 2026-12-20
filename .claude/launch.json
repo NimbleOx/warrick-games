@@ -126,6 +126,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/bow-out", "--", "--port", "5193", "--strictPort"],
       "port": 5193
+    },
+    {
+      "name": "tail-spin",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/tail-spin", "--", "--port", "5197", "--strictPort"],
+      "port": 5197
     }
   ]
 }

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tail Spin</title>
+    <meta name="description" content="A multiplayer snake arena for friends. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Tail Spin" />
+    <meta property="og:description" content="A multiplayer snake arena for friends. No accounts — create a game and share the code." />
+    <meta property="og:url" content="https://warrick.games/tail-spin/" />
+    <meta property="og:image" content="https://warrick.games/tail-spin/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tail Spin: Eat to grow, sprint, snip a rival's tail. The longest snake at the buzzer wins." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1a1215" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">TAIL SPIN <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="stage-col">
+          <div class="hud" id="hud">
+            <div class="hud-status" id="hud-status"></div>
+            <div class="hud-stat"><span class="label">Length</span><b id="hud-length">—</b></div>
+            <div class="hud-stat hud-sprint"><span class="label">Sprint</span><b id="hud-sprint">—</b></div>
+            <div class="hud-stat"><span class="label">Round</span><b id="hud-round">—</b></div>
+            <div class="hud-stat hud-clock"><span class="label">Time</span><b id="hud-clock">—</b></div>
+          </div>
+
+          <div class="play" id="play">
+            <div class="dpad" id="dpad" role="group" aria-label="Steer">
+              <button class="btn btn-dir" data-dir="0" tabindex="-1" aria-label="Up">▲</button>
+              <button class="btn btn-dir" data-dir="3" tabindex="-1" aria-label="Left">◀</button>
+              <button class="btn btn-dir" data-dir="1" tabindex="-1" aria-label="Right">▶</button>
+              <button class="btn btn-dir" data-dir="2" tabindex="-1" aria-label="Down">▼</button>
+            </div>
+
+            <div class="stage-box" id="stage-box">
+              <div class="stage" id="stage">
+                <canvas id="game-canvas"></canvas>
+                <ol class="feed" id="feed" aria-live="polite"></ol>
+                <div class="banner" id="banner" hidden></div>
+                <div class="roundover" id="roundover" hidden>
+                  <h2 class="roundover-title" id="roundover-title"></h2>
+                  <table class="standings roundover-table">
+                    <thead>
+                      <tr><th></th><th>Snake</th><th>Length</th><th>Points</th><th>Total</th></tr>
+                    </thead>
+                    <tbody id="roundover-rows"></tbody>
+                  </table>
+                  <p class="roundover-next" id="roundover-next"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="sprint-box" id="sprint-box">
+              <button id="sprint" class="btn btn-sprint" tabindex="-1" aria-label="Hold to sprint">
+                <span class="sprint-main" id="sprint-main">SPRINT</span>
+                <span class="sprint-sub" id="sprint-sub">hold</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="waiting" id="waiting" hidden></div>
+          <p class="keys-hint" id="keys-hint">
+            <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> steer ·
+            hold <kbd>Space</kbd> or <kbd>Shift</kbd> to sprint · or swipe on the plot
+          </p>
+        </div>
+
+        <aside class="side-col">
+          <div class="panel board-panel">
+            <div class="panel-head">
+              <h2>Snakes</h2>
+              <span class="label board-cols">Length · Points</span>
+            </div>
+            <ol id="board" class="board"></ol>
+          </div>
+          <div class="panel legend-panel">
+            <div class="panel-head"><h2>Pickups</h2><span class="label" id="legend-note"></span></div>
+            <ul class="legend" id="legend">
+              <li data-kind="ghost"><i class="pk pk-ghost"></i><span><b>Ghost Pepper</b> pass through bodies for 5s</span></li>
+              <li data-kind="freeze"><i class="pk pk-freeze"></i><span><b>Snow Cone</b> everyone else at half speed for 4s</span></li>
+              <li data-kind="shears"><i class="pk pk-shears"></i><span><b>Shears</b> cut the next rival you cross (8s)</span></li>
+            </ul>
+          </div>
+          <div class="panel chat-panel">
+            <div class="panel-head"><h2>Garden log</h2></div>
+            <ol class="log" data-log></ol>
+            <form class="chat-form" data-chat>
+              <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Hiss something…" aria-label="Chat message" />
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Final standings -->
+      <div class="modal-back" id="gameover" hidden>
+        <div class="modal gameover-modal" role="dialog" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="gameover-title">Game over</h2>
+          <p class="winner-line" id="gameover-winner"></p>
+          <table class="standings">
+            <thead>
+              <tr><th></th><th>Snake</th><th>Points</th><th>Rounds won</th><th>Longest</th></tr>
+            </thead>
+            <tbody id="gameover-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button id="gameover-lobby" class="btn btn-primary" data-action="lobby">Back to lobby</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

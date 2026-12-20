@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Leg Up: gallery</title>
+    <link rel="icon" href="/leg-up/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #2b1d16;
+        overflow: hidden;
+        font-family: Nunito, system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #info {
+        position: fixed;
+        left: 8px;
+        bottom: 8px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: rgba(43, 29, 22, 0.72);
+        color: #fff4dc;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.45;
+        pointer-events: none;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- A dev-only test bench for the view: not part of the built game. -->
+    <canvas id="view"></canvas>
+    <div id="info"></div>
+    <script type="module" src="/src/client/gallery.ts"></script>
+  </body>
+</html>

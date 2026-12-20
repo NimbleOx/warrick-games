@@ -122,6 +122,18 @@
       "port": 5192
     },
     {
+      "name": "bow-out",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/bow-out", "--", "--port", "5193", "--strictPort"],
+      "port": 5193
+    },
+    {
+      "name": "tee-off",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/tee-off", "--", "--port", "5203", "--strictPort"],
+      "port": 5203
+    },
+    {
       "name": "land-grab",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/land-grab", "--", "--port", "5195", "--strictPort"],

@@ -54,7 +54,7 @@ While the dev server is running, saving a file under `src/worker` or `src/shared
 
 ## Deploying
 
-It isn't deployed yet. `npm run deploy -w games/sweep-stakes` builds it and deploys it to **https://warrick.games/sweep-stakes/** (the route `warrick.games/sweep-stakes*`, through `cf deploy`). The root README explains how the games share warrick.games. `localStorage` keys start with `ss.`.
+It's live. `npm run deploy -w games/sweep-stakes` builds it and deploys it to **https://warrick.games/sweep-stakes/** (the route `warrick.games/sweep-stakes*`, through `cf deploy`). The root README explains how the games share warrick.games. `localStorage` keys start with `ss.`.
 
 After its first deploy, as the root README's steps 6 and 7 say: give it a live card in `hub/public/index.html` (with the Solo button, since it has solo play) and an icon in `hub/public/icons/`, and deploy the hub; then draw its sharing card with `npm run share-cards`, which writes `public/og.png`. Its `index.html` already has the `og:` and `twitter:card` tags that point at it.
 

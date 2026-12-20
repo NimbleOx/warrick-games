@@ -28,7 +28,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Fender Bender | `/fender-bender/` | `games/fender-bender` | live | 5192 |
 | Bow Out | `/bow-out/` | `games/bow-out` | live | 5193 |
 | Tee Off | `/tee-off/` | `games/tee-off` | live | 5203 |
-| Sweep Stakes | `/sweep-stakes/` | `games/sweep-stakes` | not deployed yet | 5196 |
+| Sweep Stakes | `/sweep-stakes/` | `games/sweep-stakes` | live | 5196 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

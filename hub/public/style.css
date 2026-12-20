@@ -82,6 +82,93 @@ a:focus-visible {
   font-size: 14px;
 }
 
+/* ------------------------------------------------------------ section nav */
+
+/* One link per section, in a bar that stays at the top of the screen as the page scrolls. */
+.tier-nav {
+  position: sticky;
+  top: max(10px, env(safe-area-inset-top));
+  z-index: 10;
+  width: min(940px, 100%);
+  margin-bottom: 36px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--panel);
+  border: 2px solid var(--line-2);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+.tier-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 5px;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.tier-nav a + a {
+  border-left: 1px solid var(--line);
+}
+
+.tier-nav a:first-child {
+  border-bottom-left-radius: 4px;
+}
+
+.tier-nav a:last-child {
+  border-bottom-right-radius: 4px;
+}
+
+.tier-nav a:hover,
+.tier-nav a[aria-current] {
+  background: var(--panel-2);
+}
+
+.tier-nav a[aria-current] {
+  border-bottom-color: var(--accent);
+}
+
+.tier-nav .to-studio[aria-current] {
+  border-bottom-color: #f09a8a;
+}
+
+.tier-nav a:focus-visible {
+  outline-offset: -5px;
+}
+
+/* Each name is set as its section's heading is. */
+.tier-name {
+  line-height: 24px;
+  font-family: var(--pixel);
+  font-size: clamp(9px, 2.9vw, 11px);
+  color: var(--accent-2);
+  text-shadow: 1px 1px 0 #e2401c;
+}
+
+.to-studio .tier-name {
+  font-family: var(--studio);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffd9a0, #f09a8a 55%, #b3a5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* The page's script fills this in, so it keeps its line while empty. */
+.tier-count {
+  min-height: 16px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
 /* ------------------------------------------------------------ tiers */
 
 .tier {
@@ -105,6 +192,8 @@ a:focus-visible {
 .tier-head h2 {
   margin: 0;
   font-weight: 400;
+  /* The nav's links scroll to these, which must stop clear of the nav. */
+  scroll-margin-top: 92px;
 }
 
 .tier-head p {
@@ -472,7 +561,14 @@ a:focus-visible {
   border-color: #ffd0ad;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tier-nav a,
   .live,
   .live:hover,
   .live:has(.game-link:focus-visible),

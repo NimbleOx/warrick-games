@@ -92,6 +92,20 @@ class CachingRoom extends TurnRoom {
   }
 }
 
+/** A real-time room: it counts its own ticks, and sends each one to everyone. */
+class CountRoom extends TurnRoom {
+  protected readonly tickMs = 50;
+  ticks = 0;
+  protected wantsLoop(state: State): boolean {
+    return state.phase === "playing";
+  }
+  protected makeGame(state: State, io: GameIO): TurnGame {
+    const game = super.makeGame(state, io);
+    game.tick = () => void game.outbox.push({ t: "f", n: ++this.ticks });
+    return game;
+  }
+}
+
 /** The room's state, and a player's id by name. */
 function peek<S extends BaseState = State>(r: { room: Parameters<typeof internals>[0] }) {
   const s = () => internals<S>(r.room).state!;
@@ -235,6 +249,50 @@ describe("waking from hibernation", () => {
     await r.room.webSocketClose(first.ann as never);
     expect(heard).toEqual(["Ann gone"]);
     expect(peek(r).s().timer).toBe(T0 + AWAY_MS);
+  });
+});
+
+describe("a room replaced by a newer one", () => {
+  /** Ann and Bo in a round, on a room that sends every tick it runs. */
+  async function ticking() {
+    const r = await openRoom(CountRoom);
+    const ann = await r.connect("Ann");
+    await r.connect("Bo");
+    await r.say(ann, { t: "start" });
+    await vi.advanceTimersByTimeAsync(500);
+    expect(r.room.ticks).toBe(10);
+    return { ...r, ann };
+  }
+
+  it("stops ticking when the dev server loads new code: the new instance has the round to itself", async () => {
+    // A hot update makes a new instance on the same `ctx` (storage and sockets) and leaves the
+    // old one's timers running.
+    const first = await ticking();
+    const r = await first.wake();
+    await r.say(first.ann, { t: "chat", text: "still here?" });
+    first.ann.received.length = 0;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(first.room.ticks).toBe(10);
+    expect(r.room.ticks).toBe(10);
+    // One frame a tick, from one room: two rooms ticking would send every number twice.
+    expect(first.ann.all("f").map((m) => m.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it("doesn't tick again after a restart: a deploy leaves nothing of the old instance running", async () => {
+    const first = await ticking();
+    const r = await first.restart();
+    await r.connect("Ann");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(first.room.ticks).toBe(10);
+    expect(r.room.ticks).toBe(10);
+  });
+
+  it("leaves rooms on other storage alone", async () => {
+    const one = await ticking();
+    const two = await ticking();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(one.room.ticks).toBe(20 + 10);
+    expect(two.room.ticks).toBe(20);
   });
 });
 

@@ -21,6 +21,17 @@ const LOBBY_MSGS = new Set(["color", "settings", "addCpu", "kick", "start", "lob
 
 type AnyMsg = { t: string };
 
+/**
+ * How to retire the newest room made for each Durable Object's `ctx`. In production a `ctx` only
+ * ever gets one room. The dev server, when worker code is edited, makes a new room on the same
+ * `ctx` (same storage, same open sockets) and leaves the old one's timers running: unless the
+ * old one is retired, it goes on ticking its own copy of the round beside the new one's, and both
+ * send to the same sockets and save. It's kept on `globalThis` because a hot update loads this
+ * module afresh, and holds functions so that a room can retire one made by an older copy of it.
+ */
+const shared = globalThis as { __warrickRooms?: WeakMap<object, () => void> };
+const retireOf = (shared.__warrickRooms ??= new WeakMap<object, () => void>());
+
 /** How many messages a socket may send: `burst` at once, refilled at `perSec`. */
 export interface RateLimit {
   burst: number;
@@ -82,6 +93,8 @@ export abstract class Room<S extends BaseState, G extends Lobby<S, AnyMsg, L>, L
     lobby: { burst: 10, perSec: 2 },
   };
   private loop: ReturnType<typeof setTimeout> | null = null;
+  /** A newer room has been made for this one's `ctx` (see `retireOf`): this one never ticks again. */
+  private retired = false;
   private loopStart = 0;
   private loopTicks = 0;
   /** Each socket's player id. Attachments are slow to read, and only this class writes them. */
@@ -95,6 +108,11 @@ export abstract class Room<S extends BaseState, G extends Lobby<S, AnyMsg, L>, L
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never);
+    retireOf.get(ctx)?.();
+    retireOf.set(ctx, () => {
+      this.retired = true;
+      this.stopLoop();
+    });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     ctx.blockConcurrencyWhile(async () => {
       const stored = await ctx.storage.get<unknown>(["state", "tokens", "log"]);
@@ -468,9 +486,12 @@ export abstract class Room<S extends BaseState, G extends Lobby<S, AnyMsg, L>, L
 
   // ---------------------------------------------------------------- tick loop
 
-  /** Run the tick loop exactly while the game wants it and someone is here to see it. */
+  /**
+   * Run the tick loop exactly while the game wants it and someone is here to see it. A retired
+   * room's loop stays stopped: a save it had under way can still get here.
+   */
   private syncLoop(): void {
-    const want = this.tickMs > 0 && !!this.state && this.wantsLoop(this.state) && this.connectedIds().size > 0;
+    const want = !this.retired && this.tickMs > 0 && !!this.state && this.wantsLoop(this.state) && this.connectedIds().size > 0;
     if (want && !this.loop) {
       this.loopStart = Date.now();
       this.loopTicks = 0;
@@ -499,7 +520,7 @@ export abstract class Room<S extends BaseState, G extends Lobby<S, AnyMsg, L>, L
 
   private runTick(): void {
     this.loop = null;
-    if (!this.state || !this.wantsLoop(this.state)) return;
+    if (this.retired || !this.state || !this.wantsLoop(this.state)) return;
     const game = this.game(this.connectedIds());
     game.tick?.();
     this.loopTicks++;

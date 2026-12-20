@@ -1,0 +1,538 @@
+/*
+ * The Tabletop theme: the kit's base styles (style.css) restyled for Tabletop games, the tier of
+ * board, card and dice games. Same home card, lobby, chat, modals, results table and toasts, the
+ * same custom properties (`--accent` and friends), but it looks like a games table, not an arcade
+ * cabinet: felt in the game's own colour, a soft serif, bone tiles for the room code, buttons with
+ * an edge like a game piece, round tokens for the players' colours, and a wooden rail for the top bar.
+ *
+ * A Tabletop game's stylesheet starts with `@import "@warrick/kit/style-tabletop.css";` in place of
+ * `@import "@warrick/kit/style.css";` (this file imports the base one), sets its colours in :root
+ * as usual, and loads Fraunces and Cabin in its index.html, in place of Press Start 2P and IBM Plex Mono:
+ *
+ *   <link href="https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,600;0,700;1,400&family=Fraunces:opsz,wght,SOFT@9..144,600..900,100&display=swap" rel="stylesheet" />
+ *
+ * `--display` (headings, the logo, the codes, big buttons, numbers that count) is Fraunces and
+ * `--body` (everything else) is Cabin. `--pixel` and `--mono` point at them too, so nothing falls
+ * back to the pixel font: but a size chosen for the pixel font is too small for a serif, so give
+ * anything set in `var(--pixel)` a size of its own.
+ *
+ * The surfaces are mixed from `--cloth`, the felt, which is a dark shade of the game's `--accent`
+ * unless the game sets it. A game with a palette of its own sets the surface colours as usual, and
+ * `--rail` and `--rail-2` for the top bar.
+ */
+
+@import "./style.css";
+
+:root {
+  --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --body: "Cabin", "Gill Sans", "Gill Sans MT", "Trebuchet MS", system-ui, sans-serif;
+  --pixel: var(--display);
+  --mono: var(--body);
+
+  /* The felt, and the surfaces on it: trays darker than the cloth, rows and fields within them. */
+  --cloth: color-mix(in oklab, var(--accent) 30%, #0a0c0b);
+  --bg: var(--cloth);
+  --panel: color-mix(in oklab, var(--cloth) 52%, #0b0a09);
+  --panel-2: color-mix(in oklab, var(--cloth) 82%, #0b0a09);
+  --field: color-mix(in oklab, var(--cloth) 30%, #080706);
+  --line: color-mix(in oklab, var(--cloth) 84%, #f3e7cf);
+  --line-2: color-mix(in oklab, var(--cloth) 72%, #f3e7cf);
+  --text: #f5efe2;
+  --muted: color-mix(in oklab, var(--text) 62%, var(--cloth));
+  --placeholder: color-mix(in oklab, var(--text) 36%, var(--cloth));
+  --btn-hover: color-mix(in oklab, var(--cloth) 70%, #4a443b);
+  --card: color-mix(in oklab, var(--panel) 90%, transparent);
+  --tag: color-mix(in oklab, var(--cloth) 80%, #f3e7cf);
+  --scrim: rgb(6 5 4 / 0.7);
+  /* Brass, for what the arcade sets in yellow: the brand, the codes, a winner. */
+  --accent-2: #f0c65f;
+
+  /* A button's face and the edge under it; the bone tiles of a room code; the wooden rail. */
+  --btn: color-mix(in oklab, var(--cloth) 62%, #3a352e);
+  --edge: rgb(0 0 0 / 0.5);
+  --accent-deep: color-mix(in oklab, var(--accent) 52%, #000);
+  --tile: #f3e9d2;
+  --tile-2: #e6d8b9;
+  --tile-edge: #b3a17a;
+  --tile-ink: #2a2118;
+  --rail: #3b2819;
+  --rail-2: #24170e;
+  --brass: #c9a25a;
+
+  /* The felt's nap: fine white speckle, laid over the cloth. */
+  --nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .7 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");
+
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 8px 22px rgb(0 0 0 / 0.3);
+  /* The type scale: small print, body, a panel heading, a screen title, the logo. */
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-h: 18px;
+  --fs-title: 30px;
+  --fs-logo: clamp(34px, 10.5vw, 52px);
+}
+
+html,
+body {
+  font-family: var(--body);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  font-variant-numeric: lining-nums;
+}
+
+/* The table: felt under a lamp. */
+body {
+  background: radial-gradient(ellipse 90% 60% at 50% 0, rgb(255 240 205 / 0.09), transparent 75%), var(--nap), var(--bg);
+}
+
+.label {
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.hint,
+.error {
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------ buttons and fields */
+
+/* A button is a game piece: it has an edge under it, and sinks onto it when pressed. */
+.btn {
+  padding: 9px 15px;
+  border-width: 1px;
+  border-color: var(--line-2);
+  border-radius: var(--radius);
+  background: var(--btn);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 0 var(--edge);
+  font-weight: 700;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.06s,
+    transform 0.06s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: var(--btn-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 var(--edge);
+}
+
+.btn-primary {
+  border-color: var(--accent-edge);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 3px 0 var(--accent-deep);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--accent-hi-edge);
+  background: var(--accent-hi);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 0 var(--accent-deep);
+}
+
+.btn-big {
+  padding: 13px 16px;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.btn-small {
+  padding: 4px 11px;
+  font-size: 14px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.btn-ghost:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.btn-icon {
+  padding: 8px 0;
+}
+
+.link-btn {
+  font-size: var(--fs-sm);
+}
+
+/* A field is a well cut into the surface. */
+input:not([type]),
+input[type="text"],
+select {
+  padding: 10px 13px;
+  border-width: 1px;
+  border-color: var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.4);
+}
+
+/* ------------------------------------------------------------ home */
+
+/* The home card is dealt onto the table: a second rule inside its edge, and a pip in two corners. */
+.home-card {
+  width: min(410px, 100%);
+  padding: 34px 28px 20px;
+  border-width: 1px;
+  border-radius: var(--radius-lg);
+  outline: 1px solid color-mix(in oklab, var(--brass) 45%, transparent);
+  outline-offset: -7px;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.5);
+}
+
+.home-card::before,
+.home-card::after {
+  content: "◆";
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--brass);
+}
+
+.home-card::before {
+  top: 14px;
+  left: 15px;
+}
+
+.home-card::after {
+  right: 15px;
+  bottom: 14px;
+}
+
+.hub-link {
+  background: var(--card);
+}
+
+.logo {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: var(--fs-logo);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  /* Stacked, like the edge of a thick counter. */
+  text-shadow:
+    0 1px 0 var(--logo-shade),
+    0 2px 0 var(--logo-shade),
+    0 3px 0 var(--logo-deep),
+    0 4px 0 var(--logo-deep),
+    0 12px 22px rgb(0 0 0 / 0.5),
+    0 0 28px var(--logo-glow);
+}
+
+.tagline {
+  font-size: 15px;
+}
+
+.divider {
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+
+.code-input {
+  font-family: var(--display) !important;
+  font-size: 19px !important;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+.home-foot {
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------ room codes */
+
+/* A code is a row of bone tiles, one letter each, set down by hand (the shell wraps each letter). */
+.big-code,
+.invite-code {
+  display: flex;
+  justify-content: center;
+  gap: 0.16em;
+  padding-left: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--tile-ink);
+  text-shadow: none;
+}
+
+.big-code {
+  margin: 14px 0 20px;
+  font-size: clamp(30px, 8.5vw, 50px);
+}
+
+.invite-code {
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+.big-code span,
+.invite-code span {
+  display: grid;
+  place-items: center;
+  width: 1.24em;
+  height: 1.4em;
+  border-radius: 0.15em;
+  background: linear-gradient(180deg, var(--tile), var(--tile-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 0.09em 0 var(--tile-edge),
+    0 0.24em 0.3em rgb(0 0 0 / 0.45);
+}
+
+.big-code span:nth-child(odd),
+.invite-code span:nth-child(odd) {
+  transform: rotate(-1.6deg);
+}
+
+.big-code span:nth-child(even),
+.invite-code span:nth-child(even) {
+  transform: translateY(0.04em) rotate(1.3deg);
+}
+
+/* ------------------------------------------------------------ shared chrome */
+
+/* The top bar is the table's wooden rail, with a line of brass under it. */
+.topbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid color-mix(in oklab, var(--brass) 55%, #000);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 4px,
+      rgb(0 0 0 / 0.1) 4px 5px,
+      transparent 5px 11px,
+      rgb(255 225 180 / 0.035) 11px 12px
+    ),
+    linear-gradient(180deg, var(--rail), var(--rail-2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 225 180 / 0.14),
+    0 3px 10px rgb(0 0 0 / 0.35);
+}
+
+.brand {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.brand .muted {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.conn {
+  font-size: var(--fs-sm);
+}
+
+.conn[data-status="connecting"]::before {
+  animation: tabletop-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes tabletop-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.panel {
+  padding: 16px;
+  border-width: 1px;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    var(--shadow);
+}
+
+/* A heading is set like a rulebook's, with a pip ahead of it. */
+.panel h2,
+.modal h2 {
+  font-family: var(--display);
+  font-size: var(--fs-h);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.panel-head h2::before {
+  content: "◆";
+  margin-right: 0.6em;
+  font-size: 0.62em;
+  vertical-align: 0.22em;
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ lobby */
+
+.lobby {
+  gap: 18px;
+  padding: 20px 16px;
+}
+
+.code-panel {
+  outline: 1px solid color-mix(in oklab, var(--brass) 40%, transparent);
+  outline-offset: -6px;
+}
+
+.lobby-players li {
+  border-radius: var(--radius);
+}
+
+/* A player's colour is a counter. */
+.chip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.45),
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    inset 0 -3px 0 rgb(0 0 0 / 0.28),
+    0 2px 3px rgb(0 0 0 / 0.45);
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--tile);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    inset 0 -3px 0 rgb(0 0 0 / 0.28),
+    0 0 0 2px var(--panel);
+}
+
+.log {
+  font-size: 14px;
+}
+
+.rules {
+  font-size: var(--fs-sm);
+}
+
+.rules li::marker {
+  content: "◆  ";
+  font-size: 0.6em;
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------ modals */
+
+.modal {
+  padding: 24px;
+  border-width: 1px;
+  border-radius: 18px;
+  outline: 1px solid color-mix(in oklab, var(--brass) 40%, transparent);
+  outline-offset: -7px;
+}
+
+.modal-head h2 {
+  font-size: 22px;
+}
+
+.results-title {
+  font-size: var(--fs-title) !important;
+  font-weight: 800 !important;
+  text-shadow: 0 2px 0 var(--code-shade);
+}
+
+.standings {
+  font-size: 15px;
+}
+
+.standings th {
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.standings td {
+  padding: 9px 8px;
+}
+
+/* ------------------------------------------------------------ toast */
+
+.toast {
+  padding: 10px 16px;
+  border-width: 1px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ responsive and motion */
+
+@media (max-width: 760px) {
+  .lobby {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled),
+  .btn-primary:active:not(:disabled) {
+    transform: none;
+  }
+
+  .conn[data-status="connecting"]::before {
+    animation: none;
+    opacity: 0.6;
+  }
+}

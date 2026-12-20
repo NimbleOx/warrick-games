@@ -12,7 +12,8 @@ The hub deploys with the `cf` command, as the games do. `cloudflare.config.ts` h
 - Keep the hub's own files at paths no game will use (`/style.css`, `/favicon.svg`, `/icons/`, `/studio/`).
 - Unknown paths get `public/404.html`.
 - When a game goes live, give its card in `public/index.html` the title link (`<a class="game-link" href="/<name>/">`), which covers the whole card. A game with solo play also gets a Solo button beside Play (`<a class="tag tag-solo" href="/<name>/solo">`), which starts a solo game straight away (see the kit's README).
-- The page has three sections, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**, then **Tabletop**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`). The other games are split by how they play: board, card and dice games played a turn at a time go in Tabletop, and everything else (real-time games, and turn-based ones that play like a video game, such as Crater Club) goes in Arcade. Arcade and Tabletop use the same cards: `<div class="game live">` in that section's `<ul class="games">`, each with an icon (below).
+- The page has three sections, each a `<section class="tier">` with its own heading: **Studio** first, then **Arcade**, then **Tabletop**. A game is in Studio when it uses the kit's Studio theme (`@warrick/kit/style-studio.css`). The other games are split by how they play: board, card and dice games played a turn at a time go in Tabletop, and use the kit's Tabletop theme (`@warrick/kit/style-tabletop.css`); everything else (real-time games, and turn-based ones that play like a video game, such as Crater Club) goes in Arcade. Arcade and Tabletop cards have the same markup: `<div class="game live">` in that section's `<ul class="games">`, each with an icon (below). The section they're in decides how they look (see Tabletop cards).
+- Each section has a look of its own, the same one its games have: Arcade is the pixel font on a dark grid, Studio is a rounded sans with a picture of each game, and Tabletop is a games table. A section's name is set the same way in its heading and in the nav.
 - Under the logo, `<nav class="tier-nav">` has one link per section, and stays at the top of the screen as the page scrolls. The script at the foot of the page counts each section's games for its link and marks the section on screen as the current one, so a new game needs no change there. A new section needs a link of its own, whose `href` is the `id` of that section's heading.
 - Before attaching a custom domain, check DNS against the zone's authoritative nameservers (`dig @mina.ns.cloudflare.com <name>`), not the local resolver, which caches the "doesn't exist" answer for 30 minutes.
 
@@ -31,9 +32,13 @@ A Studio card is led by a picture of the game, with its text below. Copy Bump St
 - A real screenshot of the game, once it's live. Until then, an original drawing of it (Bump Start's is a placeholder SVG): no art, characters or look from any other game.
 - Keep it light (under ~300 KB): it's on the hub's first screen.
 
+## Tabletop cards
+
+The Tabletop section is drawn as a games table: its `<ul class="games">` is a felt mat in a wooden rail, and each game's card is a bone-coloured card dealt onto it, with its title in Fraunces and its text in Cabin (the Tabletop theme's faces, loaded with the page's other fonts) and green buttons. The markup is an Arcade card's, icon included: the rules under `.tier-tabletop` in `public/style.css` do the rest, so a new Tabletop game needs only its card and its icon. The colours are the custom properties `--felt`, `--bone` and `--ink` at the top of that file.
+
 ## Icons
 
-Each arcade game has a 32×32 SVG in `public/icons/<name>.svg`. They're one set, so a new icon follows the same rules:
+Each Arcade and Tabletop game has a 32×32 SVG in `public/icons/<name>.svg`. They're one set, so a new icon follows the same rules:
 
 - The tile is `<rect width="32" height="32" rx="6">` filled with its hue's **tile** tone. Every hue's colors have the same chroma (OKLCH), so no icon is louder than the others.
 - One hue leads the icon and its tile. Use one more hue at most, plus the neutrals. Pick a lead hue its neighbours on the page don't use.

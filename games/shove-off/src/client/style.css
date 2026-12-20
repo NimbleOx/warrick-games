@@ -1,4 +1,4 @@
-@import "@warrick/kit/style.css";
+@import "@warrick/kit/style-tabletop.css";
 
 /* Shove Off's colours: indigo, like the slate of its board. */
 :root {
@@ -153,7 +153,8 @@
 
 .status.clock {
   font-family: var(--pixel);
-  font-size: 11px;
+  font-weight: 800;
+  font-size: 16px;
 }
 
 .status.clock.low {
@@ -171,8 +172,8 @@
 
 .hud-move b {
   font-family: var(--pixel);
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--accent-2);
 }
 
@@ -230,7 +231,8 @@
 
 .banner .big {
   font-family: var(--pixel);
-  font-size: clamp(13px, 2.4vw, 20px);
+  font-weight: 800;
+  font-size: clamp(20px, 3.4vw, 30px);
   color: var(--accent-2);
   display: block;
   line-height: 1.4;

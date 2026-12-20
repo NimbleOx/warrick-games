@@ -1,4 +1,4 @@
-@import "@warrick/kit/style.css";
+@import "@warrick/kit/style-tabletop.css";
 
 /* Liar's Dice's colours: cornflower blue, with ivory dice. */
 :root {
@@ -123,7 +123,8 @@
 .clock {
   margin-left: auto;
   font-family: var(--pixel);
-  font-size: 12px;
+  font-size: 18px;
+  font-weight: 800;
   color: var(--text);
 }
 
@@ -193,7 +194,8 @@
 
 .seat-clock {
   font-family: var(--pixel);
-  font-size: 9px;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--accent-2);
 }
 
@@ -214,7 +216,8 @@
 
 .seat-note .call {
   font-family: var(--pixel);
-  font-size: 10px;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--danger);
 }
 
@@ -314,14 +317,15 @@
 
 .bid.big {
   --d: 46px;
-  font-size: 38px;
+  font-size: 46px;
+  font-weight: 800;
   gap: 8px;
   font-family: var(--pixel);
 }
 
 .bid.big b {
   color: var(--accent-2);
-  text-shadow: 3px 3px 0 var(--code-shade);
+  text-shadow: 0 3px 0 var(--code-shade);
 }
 
 .bidbox {
@@ -357,7 +361,8 @@
 
 .bid-empty {
   font-family: var(--pixel);
-  font-size: 15px;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--muted);
   padding: 10px 0;
 }
@@ -369,7 +374,8 @@
 
 .count-line .count {
   font-family: var(--pixel);
-  font-size: 18px;
+  font-size: 24px;
+  font-weight: 800;
   color: var(--lit);
   margin-left: 4px;
 }
@@ -445,7 +451,8 @@
   min-width: 2.2ch;
   text-align: center;
   font-family: var(--pixel);
-  font-size: 22px;
+  font-size: 30px;
+  font-weight: 800;
   color: var(--accent-2);
 }
 
@@ -516,7 +523,8 @@
   border-color: var(--danger);
   color: #ffd6db;
   font-family: var(--pixel);
-  font-size: 12px;
+  font-size: 19px;
+  font-weight: 800;
 }
 
 .btn-liar:hover:not(:disabled) {

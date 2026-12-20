@@ -123,7 +123,7 @@ export class BoardView {
     // Boxes: claimed ones in their owner's colour, with an initial; ones you can take pulse.
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `600 ${Math.round(cell * 0.44)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = `800 ${Math.round(cell * 0.5)}px "Fraunces", Georgia, serif`;
     const pulse = new Set(o.pulse);
     for (let b = 0; b < g.boxCount; b++) {
       const r = Math.floor(b / board.w);

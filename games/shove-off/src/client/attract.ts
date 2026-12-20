@@ -47,8 +47,8 @@ export class Attract {
     if (!w || !h) return;
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#0b0d17";
-    ctx.fillRect(0, 0, w, h);
+    // The page's felt shows around the board.
+    ctx.clearRect(0, 0, w, h);
     // Big enough to run off the screen: it's a backdrop, not the game.
     const u = Math.max(w / SPAN_X, h / SPAN_Y) * 1.08;
     drawScene(

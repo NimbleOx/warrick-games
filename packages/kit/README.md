@@ -24,6 +24,7 @@ What every Warrick game shares, so each game's folder holds only its game: rooms
 | `@warrick/kit/client/audio` | the synthesized-sound core (`tone`, `noiseBurst`, mute, and `audioOut` for sounds that keep going); each game builds its own `sfx` |
 | `@warrick/kit/style.css` | base styles: colours as custom properties, buttons, home, lobby, chat, modals, results table, toast |
 | `@warrick/kit/style-studio.css` | the Studio theme, for Studio-tier games: the base styles (it imports them) with a rounded sans (Nunito) in place of the pixel font, its own type scale, smooth image scaling, softer surfaces and rounder corners, on the same custom properties (see Styles below) |
+| `@warrick/kit/style-tabletop.css` | the Tabletop theme, for Tabletop-tier games: the base styles (it imports them) as a games table, with felt in the game's own colour, a soft serif (Fraunces) and a plain sans (Cabin), bone tiles for the room code, buttons with an edge like a game piece, round counters for the players' colours and a wooden rail for the top bar, on the same custom properties (see Styles below) |
 | `@warrick/kit/testing/room` | runs a game's real `Room` in Node with fake sockets and storage, for its tests (see below) |
 
 ## How a game uses it
@@ -49,6 +50,13 @@ Only the newest room made for a Durable Object runs its tick loop. That matters 
 **Styles.** The game's stylesheet starts with `@import "@warrick/kit/style.css";`, sets its colours in `:root` (`--accent`, `--accent-edge`, `--accent-ink`, `--accent-hi`, `--accent-hi-edge`, `--logo`, `--logo-shade`, `--logo-deep`, `--code-shade`, and for a different palette the surface colours), then styles its game screen.
 
 A Studio game (one on the hub's Studio tier) imports `@warrick/kit/style-studio.css` instead, and its `index.html` loads Nunito (`family=Nunito:wght@400;600;700;800`) in place of Press Start 2P and IBM Plex Mono. It sets its colours the same way; the theme adds `--display` and `--body` (both Nunito), `--radius-lg`, `--shadow` and a type scale (`--fs-sm`, `--fs-md`, `--fs-h`, `--fs-title`, `--fs-logo`), and points `--pixel` and `--mono` at its own faces so nothing falls back to the pixel font. Its attract canvas is scaled smoothly, not pixelated.
+
+A Tabletop game (one on the hub's Tabletop tier: a board, card or dice game) imports `@warrick/kit/style-tabletop.css` instead, and its `index.html` loads Cabin and Fraunces (`family=Cabin:ital,wght@0,400;0,600;0,700;1,400&family=Fraunces:opsz,wght,SOFT@9..144,600..900,100`) in place of Press Start 2P and IBM Plex Mono. It sets its accent and logo colours the same way, and leaves the surfaces alone: the theme mixes them from `--cloth`, the felt, which is a dark shade of the game's `--accent` unless the game sets it. A game with a palette of its own sets the surface colours as usual, and also `--cloth` (the buttons are mixed from it), `--rail` and `--rail-2` (the top bar) and `--brass` (the fine lines), as Depth Charge does. The theme has the Studio theme's `--display` (Fraunces), `--body` (Cabin), `--radius-lg`, `--shadow` and type scale, and points `--pixel` and `--mono` at its faces. Two things to keep to:
+
+- A size chosen for the pixel font is too small for a serif. Give anything set in `var(--pixel)` a size about half as big again, and a weight (800 for a number that counts).
+- The page's background is the felt, so the home screen's demo canvas clears to transparent where it isn't drawing, in place of filling with a colour of its own.
+
+The shell writes a room code as a span to a letter (`.big-code`, `.invite-code`), which this theme draws as a row of tiles. The other themes set them as text, as before.
 
 ## Turn clocks
 

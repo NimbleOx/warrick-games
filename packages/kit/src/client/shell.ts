@@ -239,7 +239,7 @@ export class Shell<S extends BaseState, C extends AnyMsg = AnyMsg, M extends Any
     $("home-join-invite").hidden = !inviteCode;
     $("home-default").hidden = !!inviteCode;
     if (inviteCode) {
-      $("home-invite-code").textContent = inviteCode;
+      $("home-invite-code").innerHTML = codeLetters(inviteCode);
       $("home-join-invite-btn").dataset.code = inviteCode;
     }
     if (!nameInput.value) nameInput.focus();
@@ -324,7 +324,7 @@ export class Shell<S extends BaseState, C extends AnyMsg = AnyMsg, M extends Any
     this.state = null;
     this.log = [];
     this.me = "";
-    $("lobby-code").textContent = code;
+    $("lobby-code").innerHTML = codeLetters(code);
     $<HTMLInputElement>("lobby-link").value = location.origin + this.gamePath(code);
     const small = $("game-code-small");
     if (small) small.textContent = code;
@@ -688,4 +688,9 @@ export class Shell<S extends BaseState, C extends AnyMsg = AnyMsg, M extends Any
       });
     }
   }
+}
+
+/** A room code as markup, a span to a letter: the Tabletop theme draws each one as a tile, and the others set them as text. */
+function codeLetters(code: string): string {
+  return [...code].map((c) => `<span>${esc(c)}</span>`).join("");
 }

@@ -86,12 +86,11 @@ export class Attract {
 
   private draw(now: number): void {
     const c = this.ctx;
-    c.fillStyle = "#0b0d17";
-    c.fillRect(0, 0, W, H);
-    // The table: a dark blue felt edge.
-    c.fillStyle = "#121c3d";
+    // The page's felt shows through; the dice land on the table's wooden rail.
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = "#2c1d12";
     c.fillRect(0, FLOOR, W, H - FLOOR);
-    c.fillStyle = "#1d2c5c";
+    c.fillStyle = "#6b5230";
     c.fillRect(0, FLOOR, W, 2);
     for (const d of this.dice) {
       const fade = d.restAt ? Math.max(0, 1 - Math.max(0, now - d.restAt - 4500) / 1500) : 1;

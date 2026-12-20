@@ -32,6 +32,12 @@
         <p class="tagline">Multiplayer games for friends, in the browser.<br />No accounts — just share a code.</p>
       </header>
 
+      <nav class="tier-nav" aria-label="Sections">
+        <a class="to-studio" href="#tier-studio"><span class="tier-name">Studio</span><span class="tier-count"></span></a>
+        <a class="to-arcade" href="#tier-arcade"><span class="tier-name">Arcade</span><span class="tier-count"></span></a>
+        <a class="to-tabletop" href="#tier-tabletop"><span class="tier-name">Tabletop</span><span class="tier-count"></span></a>
+      </nav>
+
       <section class="tier tier-studio" aria-labelledby="tier-studio">
         <header class="tier-head">
           <h2 id="tier-studio">Studio</h2>
@@ -473,5 +479,33 @@
         </p>
       </footer>
     </main>
+    <script>
+      // The nav's links: each gets its section's number of games, and the section on screen is marked as the current one.
+      const links = [...document.querySelectorAll(".tier-nav a")];
+      const tiers = links.map((a) => document.querySelector(a.hash).closest(".tier"));
+      links.forEach((a, i) => {
+        const n = tiers[i].querySelectorAll(".game-link").length;
+        a.querySelector(".tier-count").textContent = n + (n === 1 ? " game" : " games");
+      });
+
+      const nav = document.querySelector(".tier-nav");
+      function markCurrent() {
+        // A section is the current one once its top is within a third of the screen's height of the nav.
+        const line = nav.getBoundingClientRect().bottom + innerHeight / 3;
+        let current = -1;
+        tiers.forEach((tier, i) => {
+          if (tier.getBoundingClientRect().top <= line) current = i;
+        });
+        // The last section may be too short to reach that line, so the foot of the page counts as it.
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = tiers.length - 1;
+        links.forEach((a, i) => {
+          if (i === current) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
+        });
+      }
+      addEventListener("scroll", markCurrent, { passive: true });
+      addEventListener("resize", markCurrent);
+      markCurrent();
+    </script>
   </body>
 </html>

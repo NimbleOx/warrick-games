@@ -3,6 +3,8 @@
 
 const W = 384;
 const H = 216;
+/** The canvas has this many pixels to each unit drawn, so the cards are smooth at any screen size. */
+const SCALE = 4;
 const CW = 26;
 const CH = 36;
 const SUIT_COLORS = ["#2f8a5c", "#d27a1e", "#26304f", "#cf2a4a"];
@@ -57,9 +59,10 @@ export class Attract {
   private sweepTo: [number, number] = [0, 0];
 
   constructor(canvas: HTMLCanvasElement) {
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
     this.ctx = canvas.getContext("2d")!;
+    this.ctx.scale(SCALE, SCALE);
   }
 
   frame(now: number): void {
@@ -114,7 +117,7 @@ export class Attract {
       const k = 1 - (1 - t) * (1 - t);
       const x = f.from[0] + (f.at[0] - f.from[0]) * k + this.sweepTo[0] * e;
       const y = f.from[1] + (f.at[1] - f.from[1]) * k + this.sweepTo[1] * e;
-      this.drawCard(Math.round(x), Math.round(y), f.angle * k, f.card, 0.85);
+      this.drawCard(x, y, f.angle * k, f.card, 0.85);
     }
   }
 
@@ -126,16 +129,20 @@ export class Attract {
     c.translate(x, y);
     c.rotate(angle);
     c.fillStyle = "rgba(0,0,0,0.35)";
-    c.fillRect(-CW / 2 + 2, -CH / 2 + 2, CW, CH);
+    c.beginPath();
+    c.roundRect(-CW / 2 + 1.5, -CH / 2 + 2, CW, CH, 2.5);
+    c.fill();
     c.fillStyle = "#f7f0e0";
-    c.fillRect(-CW / 2, -CH / 2, CW, CH);
+    c.beginPath();
+    c.roundRect(-CW / 2, -CH / 2, CW, CH, 2.5);
+    c.fill();
     c.fillStyle = SUIT_COLORS[suit];
     // A stitched edge.
     for (let i = -CW / 2 + 3; i < CW / 2 - 3; i += 3) {
       c.fillRect(i, -CH / 2 + 2, 2, 1);
       c.fillRect(i, CH / 2 - 3, 2, 1);
     }
-    c.font = "bold 9px monospace";
+    c.font = '700 9px "Cabin", "Gill Sans", system-ui, sans-serif';
     c.textBaseline = "top";
     c.fillText(RANKS[card % 13], -CW / 2 + 3, -CH / 2 + 4);
     c.translate(-6, -3);

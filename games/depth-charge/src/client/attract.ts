@@ -4,6 +4,8 @@
 
 const W = 480;
 const H = 270;
+/** The canvas has this many pixels to each unit drawn, so the screen is smooth at any size. */
+const SCALE = 3;
 /** One turn of the sweep. */
 const TURN_MS = 4200;
 /** How long a blip glows after the sweep passes it. */
@@ -24,12 +26,13 @@ export class Attract {
   private lastTurn = -1;
 
   constructor(canvas: HTMLCanvasElement) {
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
     this.ctx = canvas.getContext("2d")!;
+    this.ctx.scale(SCALE, SCALE);
   }
 
-  /** The canvas is drawn small and scaled up by CSS, so there's nothing to do on a resize. */
+  /** The canvas is a fixed size and scaled by CSS, so there's nothing to do on a resize. */
   resize(): void {}
 
   frame(now: number): void {
@@ -99,12 +102,16 @@ export class Attract {
       ctx.arc(x, y, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = `rgb(255 210 120 / ${glow})`;
-      ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+      ctx.beginPath();
+      ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // A dot at the centre: the listener.
     ctx.fillStyle = "rgb(120 255 190 / 0.9)";
-    ctx.fillRect(cx - 2, cy - 2, 4, 4);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   /** Blips come and go a few at a time, each lasting a few turns of the sweep. */

@@ -58,18 +58,29 @@ export function drawDie(
   ctx.translate(x, y);
   ctx.rotate(angle);
   const h = size / 2;
+  const corner = size * 0.18;
   if (glow > 0) {
     ctx.fillStyle = `rgba(255, 122, 26, ${0.35 * glow})`;
-    ctx.fillRect(-h - 2, -h - 2, size + 4, size + 4);
+    ctx.beginPath();
+    ctx.roundRect(-h - 2, -h - 2, size + 4, size + 4, corner + 2);
+    ctx.fill();
   }
   ctx.fillStyle = "#3a2418";
-  ctx.fillRect(-h + 1, -h + 2, size, size);
+  ctx.beginPath();
+  ctx.roundRect(-h + 0.6, -h + 1.6, size, size, corner);
+  ctx.fill();
   ctx.fillStyle = "#f7efdf";
-  ctx.fillRect(-h, -h, size, size);
+  ctx.beginPath();
+  ctx.roundRect(-h, -h, size, size, corner);
+  ctx.fill();
+  // Square pips with soft corners, like the dice on the table.
   ctx.fillStyle = "#1d1512";
-  const r = Math.max(2, Math.round(size / 6));
-  for (const [px, py] of PIPS[face])
-    ctx.fillRect(Math.round(-h + (px / 100) * size - r / 2), Math.round(-h + (py / 100) * size - r / 2), r, r);
+  const r = size / 6;
+  for (const [px, py] of PIPS[face]) {
+    ctx.beginPath();
+    ctx.roundRect(-h + (px / 100) * size - r / 2, -h + (py / 100) * size - r / 2, r, r, r * 0.3);
+    ctx.fill();
+  }
   ctx.restore();
 }
 

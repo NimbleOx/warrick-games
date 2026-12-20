@@ -59,13 +59,21 @@ export function drawDie(
   ctx.translate(x, y);
   ctx.rotate(angle);
   const h = size / 2;
+  const corner = size * 0.2;
   ctx.fillStyle = "#1a1206";
-  ctx.fillRect(-h + 1, -h + 2, size, size);
+  ctx.beginPath();
+  ctx.roundRect(-h + 0.6, -h + 1.4, size, size, corner);
+  ctx.fill();
   ctx.fillStyle = "#f4ead8";
-  ctx.fillRect(-h, -h, size, size);
+  ctx.beginPath();
+  ctx.roundRect(-h, -h, size, size, corner);
+  ctx.fill();
   ctx.fillStyle = face === 1 ? "#d23a4e" : "#1a1206";
-  const r = Math.max(1, Math.round(size / 9));
-  for (const [px, py] of PIPS[face])
-    ctx.fillRect(Math.round(-h + (px / 100) * size - r / 2), Math.round(-h + (py / 100) * size - r / 2), r, r);
+  const r = size * 0.085;
+  for (const [px, py] of PIPS[face]) {
+    ctx.beginPath();
+    ctx.arc(-h + (px / 100) * size, -h + (py / 100) * size, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }

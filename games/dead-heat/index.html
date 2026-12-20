@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dead Heat</title>
+    <meta name="description" content="A one-button runner race for friends: three lives, one course, last one standing. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Dead Heat" />
+    <meta property="og:description" content="A one-button runner race for friends: three lives, one course, last one standing. No accounts — create a game and share the code." />
+    <meta property="og:url" content="https://warrick.games/dead-heat/" />
+    <meta property="og:image" content="https://warrick.games/dead-heat/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dead Heat: kiln imps race through a night-shift foundry, jumping slag and ladles. Last one standing wins." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#120b09" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">DEAD HEAT <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="stage-col">
+          <ol class="roster" id="roster" aria-label="Runners and their lives"></ol>
+          <div class="stage" id="stage">
+            <canvas id="game-canvas"></canvas>
+            <div class="hud" aria-live="off">
+              <div class="hud-left" id="hud-left"></div>
+              <div class="hud-right">
+                <div class="hud-round" id="hud-round"></div>
+                <div class="hud-clock" id="hud-clock"></div>
+                <div class="hud-speed" id="hud-speed"></div>
+              </div>
+            </div>
+            <div class="ticker" id="ticker" hidden></div>
+            <div class="warn" id="warn" hidden></div>
+            <div class="banner" id="banner" hidden></div>
+          </div>
+          <p class="keys-hint" id="keys-hint">
+            <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>W</kbd> or click the course to jump · tap for a hop, hold to jump higher
+          </p>
+        </div>
+
+        <aside class="side-col">
+          <div class="panel chat-panel">
+            <div class="panel-head"><h2>Shop floor</h2></div>
+            <ol class="log" data-log></ol>
+            <form class="chat-form" data-chat>
+              <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Say something…" aria-label="Chat message" />
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- After each round -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <table class="standings">
+            <thead>
+              <tr><th></th><th>Runner</th><th>Lasted</th><th>Lives</th><th>Points</th><th>Total</th></tr>
+            </thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <p class="hint" id="results-next"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final standings -->
+      <div class="modal-back" id="gameover" hidden>
+        <div class="modal gameover-modal" role="dialog" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="gameover-title">Match over</h2>
+          <p class="winner-line" id="gameover-winner"></p>
+          <table class="standings">
+            <thead>
+              <tr><th></th><th>Runner</th><th>Points</th><th>Wins</th></tr>
+            </thead>
+            <tbody id="gameover-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button id="gameover-lobby" class="btn btn-primary" data-action="lobby">Back to lobby</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

@@ -90,7 +90,7 @@ So the levels are far apart: hard nearly always beats normal over a match, and e
 
 `npm run deploy -w games/dead-heat` builds it and deploys it to **https://warrick.games/dead-heat/**. The root README explains how the games share warrick.games. `localStorage` keys start with `dh.`.
 
-It isn't deployed yet, and has no hub card or sharing card yet: those come after the first deploy.
+It's live. Its hub card is in `hub/public/index.html` with its icon at `hub/public/icons/dead-heat.svg`, and `npm run share-cards -- dead-heat` redraws its sharing card (`public/og.png`) from that card.
 
 ## How it works
 

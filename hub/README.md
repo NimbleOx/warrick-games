@@ -34,7 +34,7 @@ A Studio card is led by a picture of the game, with its text below. Copy Bump St
 
 ## Tabletop cards
 
-The Tabletop section is drawn as a games table: its `<ul class="games">` is a felt mat in a wooden rail, and each game's card is a bone-coloured card dealt onto it, with its title in Fraunces and its text in Cabin (the Tabletop theme's faces, loaded with the page's other fonts) and green buttons. The markup is an Arcade card's, icon included: the rules under `.tier-tabletop` in `public/style.css` do the rest, so a new Tabletop game needs only its card and its icon. The colours are the custom properties `--felt`, `--bone` and `--ink` at the top of that file.
+The Tabletop section is drawn as a games table: its `<ul class="games">` is a felt mat in a wooden rail, and each game's card is a bone-coloured card dealt onto it, with its title in Fraunces and its text in Cabin (the Tabletop theme's faces, loaded with the page's other fonts) and green buttons. The markup is an Arcade card's, icon included: the rules under `.tier-tabletop` in `public/style.css` do the rest, so a new Tabletop game needs only its card and its icon. The colours are the custom properties `--felt`, `--bone` and `--ink` at the top of that file. The share-card script draws a Tabletop game's sharing picture the same way: felt in the game's own colour, its icon on a card, and its name in Fraunces.
 
 ## Icons
 

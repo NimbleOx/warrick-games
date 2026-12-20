@@ -4,7 +4,7 @@ A multiplayer, browser-based territory conquest game in real time, for up to 8 n
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object that runs the match in real time.
 
-**Status: not deployed yet.** It will be at https://warrick.games/land-grab/. Its hub card and sharing picture (`public/og.png`) come after its first deploy.
+**Status: live** at https://warrick.games/land-grab/.
 
 ## Playing
 

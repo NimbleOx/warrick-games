@@ -4,7 +4,7 @@ A multiplayer, browser-based downhill sled race for up to 8 players, in 3D. Ever
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object that runs the race in real time.
 
-**Status: in development.** It isn't deployed yet; when it is, it will be at https://warrick.games/slippery-slope/.
+**Status: live** at https://warrick.games/slippery-slope/.
 
 ## Playing
 

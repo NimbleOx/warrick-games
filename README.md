@@ -36,7 +36,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Sweep Stakes | `/sweep-stakes/` | `games/sweep-stakes` | live | 5196 |
 | Land Grab | `/land-grab/` | `games/land-grab` | live | 5195 |
 | Depth Charge | `/depth-charge/` | `games/depth-charge` | live | 5207 |
-| Slippery Slope | `/slippery-slope/` | `games/slippery-slope` | in development | 5204 |
+| Slippery Slope | `/slippery-slope/` | `games/slippery-slope` | live | 5204 |
 | Chalk Up | `/chalk-up/` | `games/chalk-up` | live | 5200 |
 | Keep Away | `/keep-away/` | `games/keep-away` | not deployed yet | 5208 |
 | Hot Streak | `/hot-streak/` | `games/hot-streak` | live | 5206 |

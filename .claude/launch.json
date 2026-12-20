@@ -198,6 +198,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/hot-streak", "--", "--port", "5206", "--strictPort"],
       "port": 5206
+    },
+    {
+      "name": "keep-away",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/keep-away", "--", "--port", "5208", "--strictPort"],
+      "port": 5208
     }
   ]
 }

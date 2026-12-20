@@ -144,11 +144,21 @@ function studioCard(g) {
 }
 
 function hubCard() {
-  const cols = 5;
-  const size = 92;
-  const gap = 18;
-  const gx = W - 80 - cols * size - (cols - 1) * gap;
+  // The icons fill a block 532 wide and at most 440 tall, to the right of the logo: five to a row
+  // while they fit, then more, smaller ones to a row, so a new game never runs off the card.
+  const gridW = 532;
+  const gridH = 440;
   const gy = 135;
+  let cols = 5;
+  let size = 92;
+  let gap = 18;
+  for (; ; cols++) {
+    gap = Math.round((18 * 5) / cols);
+    size = Math.floor((gridW - (cols - 1) * gap) / cols);
+    const rows = Math.ceil(games.length / cols);
+    if (rows * size + (rows - 1) * gap <= gridH) break;
+  }
+  const gx = W - 80 - cols * size - (cols - 1) * gap;
   const icons = games.map((g, i) => icon(g.icon, gx + (i % cols) * (size + gap), gy + Math.floor(i / cols) * (size + gap), size));
   return frame(`
     ${logo(["WARRICK", "GAMES"], 80, 210, 56, 84, HUB_LOGO)}

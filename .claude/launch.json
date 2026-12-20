@@ -128,6 +128,12 @@
       "port": 5193
     },
     {
+      "name": "milk-run",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/milk-run", "--", "--port", "5199", "--strictPort"],
+      "port": 5199
+    },
+    {
       "name": "dead-heat",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/dead-heat", "--", "--port", "5194", "--strictPort"],

@@ -126,6 +126,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/bow-out", "--", "--port", "5193", "--strictPort"],
       "port": 5193
+    },
+    {
+      "name": "leg-up",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/leg-up", "--", "--port", "5202", "--strictPort"],
+      "port": 5202
     }
   ]
 }

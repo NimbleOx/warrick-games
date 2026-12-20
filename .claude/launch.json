@@ -192,6 +192,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/chalk-up", "--", "--port", "5200", "--strictPort"],
       "port": 5200
+    },
+    {
+      "name": "hot-streak",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/hot-streak", "--", "--port", "5206", "--strictPort"],
+      "port": 5206
     }
   ]
 }

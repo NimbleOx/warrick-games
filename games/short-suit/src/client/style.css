@@ -1,0 +1,1772 @@
+@import "@warrick/kit/style.css";
+
+/*
+ * Short Suit: a tailor's workshop. The table is a green cutting mat with a chalk grid and a tape
+ * measure along its edge; panels are stitched; scores are in tailor's chalk; seats are marked
+ * with sewing buttons; whose turn it is gets a pin, and the tape under them runs down with the
+ * clock. Cards are ivory linen, each suit its own colour.
+ */
+:root {
+  --bg: #111613;
+  --panel: #19201c;
+  --panel-2: #212a25;
+  --line: #313d36;
+  --line-2: #47574e;
+  --text: #f0eadc;
+  --muted: #9ba79e;
+  --accent: #e8b64a;
+  --accent-2: #f2d48a;
+  --accent-edge: #f6d98f;
+  --accent-ink: #2a1d05;
+  --accent-hi: #f1c662;
+  --accent-hi-edge: #fbe7b5;
+  --logo: #f3ead8;
+  --logo-shade: #b4432c;
+  --logo-deep: #3b160e;
+  --code-shade: #8a3423;
+  --field: #0d110f;
+  --btn-hover: #29332d;
+  --placeholder: #66726a;
+  --card: rgb(15 20 17 / 0.86);
+  --tag: #27302b;
+  --tag-you: #1d3a2c;
+  --scrim: rgb(6 9 7 / 0.74);
+  --stitch: rgb(255 240 210 / 0.22);
+
+  /* The cloth and the cards. */
+  --mat: #1d4639;
+  --mat-deep: #163a2f;
+  --grid: rgb(232 242 225 / 0.07);
+  --grid-major: rgb(232 242 225 / 0.13);
+  --tape: #e8b64a;
+  --tape-tick: #3a2a08;
+  --linen: #f7f1e3;
+  --linen-2: #ece3cf;
+  --c0: #23704a;
+  --c1: #c2620e;
+  --c2: #1f2945;
+  --c3: #c42241;
+  --pin: #d8304a;
+  --chalk: #f5f0e4;
+}
+
+/* Stitched seams on every panel. */
+.panel,
+.home-card,
+.modal {
+  outline: 1.5px dashed var(--stitch);
+  outline-offset: -6px;
+}
+
+.s0 {
+  --sc: var(--c0);
+}
+.s1 {
+  --sc: var(--c1);
+}
+.s2 {
+  --sc: var(--c2);
+}
+.s3 {
+  --sc: var(--c3);
+}
+
+span.s3,
+.tag-hearts {
+  color: #ff6f86;
+}
+
+.tag-hearts {
+  animation: pulse 0.5s ease-out 3;
+}
+
+@keyframes pulse {
+  50% {
+    background: #6a1c2c;
+    transform: scale(1.08);
+  }
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.chalk {
+  font-family: var(--pixel);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--chalk);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 1px rgb(255 255 255 / 0.55),
+    1px 1px 0 rgb(0 0 0 / 0.35);
+}
+
+/* A sewing button in the player's colour: four holes and a rim. */
+.mark {
+  flex: none;
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  vertical-align: middle;
+  background:
+    radial-gradient(circle at 36% 36%, rgb(0 0 0 / 0.55) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 64% 36%, rgb(0 0 0 / 0.55) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 36% 64%, rgb(0 0 0 / 0.55) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 64% 64%, rgb(0 0 0 / 0.55) 0 1.3px, transparent 1.7px), var(--pc, var(--accent));
+  box-shadow:
+    inset 0 0 0 2px rgb(0 0 0 / 0.22),
+    inset 0 0 0 3px rgb(255 255 255 / 0.18);
+}
+
+/* ------------------------------------------------------------ cards */
+
+.card {
+  --w: 70px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--w) * 0.08);
+  color: var(--sc);
+  font-family: var(--mono);
+  text-align: left;
+  background:
+    repeating-linear-gradient(0deg, rgb(120 100 60 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(120 100 60 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, var(--linen), var(--linen-2));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    -2px 0 4px rgb(0 0 0 / 0.28),
+    0 3px 8px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The stitched edge. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--w) * 0.045);
+  border: 1px dashed color-mix(in srgb, var(--sc) 40%, transparent);
+  border-radius: calc(var(--w) * 0.05);
+  pointer-events: none;
+}
+
+.card .ix {
+  position: absolute;
+  top: calc(var(--w) * 0.06);
+  left: calc(var(--w) * 0.06);
+  width: calc(var(--w) * 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  z-index: 2;
+}
+
+.card .ix b {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.3);
+  letter-spacing: -0.08em;
+}
+
+.card.r8 .ix b {
+  font-size: calc(var(--w) * 0.25);
+}
+
+.card .ix .sym {
+  width: calc(var(--w) * 0.22);
+  height: calc(var(--w) * 0.22);
+  margin-top: calc(var(--w) * 0.02);
+  fill: currentColor;
+}
+
+.card .ix-b {
+  top: auto;
+  left: auto;
+  bottom: calc(var(--w) * 0.06);
+  right: calc(var(--w) * 0.06);
+  transform: rotate(180deg);
+}
+
+.card .art {
+  position: absolute;
+  inset: 16% 12% 16% 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* A patch of cloth cut in the suit's shape, sewn on. */
+.card .patch {
+  width: 74%;
+  height: 74%;
+  overflow: visible;
+}
+
+.card .patch .cloth {
+  fill: var(--sc);
+}
+
+.card .patch .stitch {
+  fill: none;
+  stroke: rgb(255 248 230 / 0.8);
+  stroke-width: 3.5;
+  stroke-dasharray: 6 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.8);
+}
+
+.card .ace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card .ace .patch {
+  width: 96%;
+  height: 96%;
+}
+
+.card .ace .sew-btn {
+  --w2: calc(var(--w) * 0.2);
+  width: var(--w2);
+  height: var(--w2);
+  top: 54%;
+}
+
+/* Court cards: a dress form on a swatch of patterned cloth. */
+.card .court {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: calc(var(--w) * 0.05);
+  border: 1px solid color-mix(in srgb, var(--sc) 35%, transparent);
+  background-color: color-mix(in srgb, var(--sc) 10%, var(--linen));
+}
+
+.card.r9 .court {
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--sc) 22%, transparent) 0 2px, transparent 2px 6px);
+}
+
+.card.r10 .court {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--sc) 16%, transparent) 0 4px, transparent 4px 8px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--sc) 16%, transparent) 0 4px, transparent 4px 8px);
+}
+
+.card.r11 .court {
+  background-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--sc) 20%, transparent) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--sc) 12%, transparent) 0 2px, transparent 2px 7px);
+}
+
+.card .court svg {
+  width: 82%;
+  height: 92%;
+  fill: var(--sc);
+  overflow: visible;
+}
+
+.card .court .tm {
+  fill: none;
+  stroke: var(--tape);
+  stroke-width: 2.4;
+  stroke-dasharray: 1.2 0.8;
+}
+
+.card .court .skirt {
+  fill: color-mix(in srgb, var(--sc) 70%, #fff);
+  stroke: var(--sc);
+  stroke-width: 0.8;
+}
+
+.card .court .lapel {
+  fill: none;
+  stroke: var(--linen);
+  stroke-width: 1.6;
+}
+
+.card .court .bt {
+  fill: var(--tape);
+}
+
+/* The queen of spades: the pincushion, on black cloth, worth 13. */
+.card.qs {
+  box-shadow:
+    0 0 0 2px var(--pin),
+    -2px 0 4px rgb(0 0 0 / 0.28),
+    0 3px 10px rgb(216 48 74 / 0.45);
+}
+
+.card.qs .court {
+  background: repeating-linear-gradient(45deg, #1b2236 0 3px, #12172a 3px 6px);
+  border-color: var(--pin);
+}
+
+.card.qs .court svg {
+  fill: #3a4466;
+}
+
+.card.qs .court .skirt {
+  fill: var(--pin);
+  stroke: #ff8597;
+}
+
+.card.qs .pins {
+  stroke: #d9dde6;
+  stroke-width: 0.9;
+}
+
+.card.qs .pins circle {
+  fill: #ffcf4d;
+  stroke: none;
+}
+
+.card .pts {
+  position: absolute;
+  left: calc(var(--w) * 0.06);
+  bottom: calc(var(--w) * 0.06);
+  z-index: 2;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--pin);
+  color: #fff;
+  font-family: var(--pixel);
+  font-size: calc(var(--w) * 0.11);
+  line-height: 1.2;
+}
+
+/* A button sewn on: four holes and a cross of thread. */
+.sew-btn {
+  --w2: calc(var(--w) * 0.34);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w2);
+  height: var(--w2);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 46%, rgb(240 234 220 / 0.85) 46% 54%, transparent 54%) center / 48% 48% no-repeat,
+    linear-gradient(-45deg, transparent 46%, rgb(240 234 220 / 0.85) 46% 54%, transparent 54%) center / 48% 48% no-repeat,
+    radial-gradient(circle at 34% 34%, rgb(0 0 0 / 0.6) 0 7%, transparent 8%),
+    radial-gradient(circle at 66% 34%, rgb(0 0 0 / 0.6) 0 7%, transparent 8%),
+    radial-gradient(circle at 34% 66%, rgb(0 0 0 / 0.6) 0 7%, transparent 8%),
+    radial-gradient(circle at 66% 66%, rgb(0 0 0 / 0.6) 0 7%, transparent 8%),
+    radial-gradient(circle at 40% 35%, #f3cd72, #b9862a 70%);
+  box-shadow:
+    inset 0 0 0 calc(var(--w2) * 0.08) rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Navy pinstripe wool, with the button. */
+.card.back {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgb(222 214 190 / 0.32) 6px 7px),
+    linear-gradient(160deg, #243256, #172140);
+  box-shadow:
+    inset 0 0 0 calc(var(--w) * 0.05) #172140,
+    inset 0 0 0 calc(var(--w) * 0.06) rgb(222 214 190 / 0.4),
+    0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+.card.back::before {
+  border-color: rgb(222 214 190 / 0.35);
+}
+
+/* A card inline in text. */
+.mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 5px 1px 4px;
+  margin: 0 2px;
+  border-radius: 3px;
+  background: var(--linen);
+  color: var(--sc);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+
+.mini .sym {
+  width: 0.85em;
+  height: 0.85em;
+  fill: currentColor;
+}
+
+/* ------------------------------------------------------------ game layout */
+
+.screen-game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-topbar {
+  padding: 6px 16px;
+}
+
+.game-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  padding: 12px 16px 16px;
+  align-items: start;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.table-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  min-height: 30px;
+}
+
+.status b {
+  color: var(--accent-2);
+}
+
+.status .dir {
+  color: var(--accent);
+}
+
+.status-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.status .btn-small[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+/* ------------------------------------------------------------ the table */
+
+.table {
+  --tw: 76px;
+  --gap: 14px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "top top top"
+    "left trick right"
+    "bottom bottom bottom";
+  align-items: center;
+  gap: 12px;
+  padding: 24px 14px 14px;
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    radial-gradient(ellipse at 50% 45%, var(--mat), var(--mat-deep));
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    inset 0 0 40px rgb(0 0 0 / 0.3);
+  overflow: hidden;
+}
+
+/* A tape measure along the top edge. */
+.table::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 11px;
+  background:
+    linear-gradient(90deg, var(--tape-tick) 1px, transparent 1px) 0 0 / 30px 7px repeat-x,
+    linear-gradient(90deg, var(--tape-tick) 1px, transparent 1px) 0 0 / 6px 4px repeat-x,
+    var(--tape);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+}
+
+.seat-slot {
+  min-width: 0;
+  display: flex;
+}
+
+.seat-slot.pos-top {
+  grid-area: top;
+  justify-content: center;
+}
+
+.seat-slot.pos-left {
+  grid-area: left;
+  justify-content: flex-end;
+}
+
+.seat-slot.pos-right {
+  grid-area: right;
+  justify-content: flex-start;
+}
+
+.seat-slot.pos-bottom {
+  grid-area: bottom;
+  justify-content: center;
+}
+
+.trick-wrap {
+  grid-area: trick;
+  position: relative;
+  /* Above the seats, so no seat panel ever covers a card (even one sliding in). */
+  z-index: 2;
+  width: calc(var(--tw) * 3 + var(--gap) * 2);
+  height: calc(var(--tw) * 2.8 + var(--gap) * 2.5);
+}
+
+.trick,
+.collect {
+  position: absolute;
+  inset: 0;
+}
+
+.collect {
+  pointer-events: none;
+}
+
+.trick .card,
+.collect .card {
+  --w: var(--tw);
+  position: absolute;
+}
+
+.slot-bottom {
+  left: calc(50% - var(--tw) / 2);
+  top: calc(100% - var(--tw) * 1.4);
+}
+
+.slot-top {
+  left: calc(50% - var(--tw) / 2);
+  top: 0;
+}
+
+.slot-left {
+  left: 0;
+  top: calc(50% - var(--tw) * 0.7);
+}
+
+.slot-right {
+  left: calc(100% - var(--tw));
+  top: calc(50% - var(--tw) * 0.7);
+}
+
+.trick .card.fresh {
+  animation: land 0.32s ease-out;
+}
+
+@keyframes land {
+  from {
+    transform: translate(calc(var(--dx) * 110px), calc(var(--dy) * 110px)) rotate(calc(var(--dx) * 8deg));
+    opacity: 0.4;
+  }
+}
+
+.trick .card.high {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+.trick .card.taker {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 18px rgb(232 182 74 / 0.6);
+}
+
+.trick .card.qs.high,
+.trick .card.qs.taker {
+  box-shadow:
+    0 0 0 3px var(--pin),
+    0 0 18px rgb(216 48 74 / 0.7);
+}
+
+.trick.peek .card {
+  filter: sepia(0.35) brightness(0.92);
+}
+
+.collect .card.going {
+  animation: sweep 0.6s ease-in forwards;
+}
+
+@keyframes sweep {
+  to {
+    transform: translate(calc(var(--tx) * 170px), calc(var(--ty) * 150px)) scale(0.35) rotate(calc(var(--tx) * 20deg));
+    opacity: 0;
+  }
+}
+
+.trick-note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 100%;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.trick-note .flash,
+.trick-note .peek-note {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgb(10 16 13 / 0.86);
+  border: 1px dashed var(--stitch);
+  font-size: 13px;
+  color: var(--chalk);
+}
+
+.trick-note .flash {
+  animation: note 0.3s ease-out;
+}
+
+.trick-note b {
+  color: var(--accent-2);
+}
+
+@keyframes note {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ seats */
+
+.seat {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px 10px;
+  border-radius: 8px;
+  background: rgb(14 22 18 / 0.86);
+  border: 2px solid transparent;
+  outline: 1.5px dashed var(--stitch);
+  outline-offset: -5px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.seat.pos-left,
+.seat.pos-right {
+  width: 128px;
+}
+
+.seat.pos-top,
+.seat.pos-bottom {
+  grid-template-columns: auto auto auto;
+  grid-template-areas:
+    "head score cards"
+    "tags flag flag";
+  column-gap: 14px;
+  align-items: center;
+}
+
+.seat.pos-top .seat-head,
+.seat.pos-bottom .seat-head {
+  grid-area: head;
+}
+
+.seat.pos-top .seat-score,
+.seat.pos-bottom .seat-score {
+  grid-area: score;
+}
+
+.seat.pos-top .seat-cards,
+.seat.pos-bottom .seat-cards {
+  grid-area: cards;
+}
+
+.seat.pos-top .seat-tags,
+.seat.pos-bottom .seat-tags {
+  grid-area: tags;
+}
+
+.seat.pos-top .seat-flag,
+.seat.pos-bottom .seat-flag {
+  grid-area: flag;
+  justify-self: end;
+}
+
+.seat-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.seat-head .pname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.seat-tags:empty {
+  display: none;
+}
+
+.seat .tag {
+  font-size: 11px;
+  padding: 0 5px;
+}
+
+.tag-away {
+  background: #4a1820;
+  color: #ffb0ba;
+}
+
+.seat-score {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hp {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hp.has {
+  color: #ff8fa0;
+}
+
+.seat-cards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 15px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* "cards" after the count only where the fan isn't shown. */
+.fan + .count .unit {
+  display: none;
+}
+
+.fan {
+  display: inline-flex;
+  padding-left: 5px;
+}
+
+.fan i {
+  width: 9px;
+  height: 13px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 2px, rgb(222 214 190 / 0.35) 2px 3px), #1f2b4d;
+  border: 1px solid rgb(222 214 190 / 0.5);
+}
+
+.seat-flag {
+  font-size: 12px;
+  /* Always a line, empty or not, so seats keep their height between phases. */
+  min-height: 1.4em;
+}
+
+.seat-flag .go {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.seat.turn {
+  border-color: var(--accent);
+  box-shadow: 0 0 18px rgb(232 182 74 / 0.35);
+}
+
+.seat.away {
+  opacity: 0.72;
+}
+
+.seat.winner {
+  border-color: var(--accent-2);
+}
+
+.seat.me .pname {
+  color: var(--accent-2);
+}
+
+/* A pin stuck in whoever's turn it is. */
+.pin {
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(#e6e9ef, #9aa1ad);
+  transform: rotate(28deg);
+  transform-origin: bottom center;
+  z-index: 3;
+  animation: pin-in 0.25s ease-out;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a9a, var(--pin) 60%, #8a1426);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+@keyframes pin-in {
+  from {
+    transform: rotate(28deg) translateY(-10px);
+    opacity: 0;
+  }
+}
+
+/* The tape measure under a seat whose clock is running. */
+.tape {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.tape i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background:
+    linear-gradient(90deg, var(--tape-tick) 1px, transparent 1px) 0 0 / 5px 100%,
+    var(--tape);
+  transition: width 0.25s linear;
+}
+
+.tape i.low {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.5) 1px, transparent 1px) 0 0 / 5px 100%,
+    var(--danger);
+}
+
+/* The queen of spades has just landed on this seat. */
+.seat.stung {
+  border-color: var(--pin);
+  animation: sting 0.6s ease-out 2;
+}
+
+@keyframes sting {
+  30% {
+    transform: translateX(-4px) rotate(-1deg);
+    box-shadow: 0 0 26px rgb(216 48 74 / 0.8);
+  }
+  60% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+
+.sting {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  font-family: var(--pixel);
+  font-size: 15px;
+  color: #ff6f86;
+  text-shadow: 2px 2px 0 #3a0710;
+  pointer-events: none;
+  animation: rise 1.7s ease-out forwards;
+  z-index: 4;
+}
+
+@keyframes rise {
+  to {
+    transform: translate(-50%, -26px);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ prompt and clock */
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.prompt {
+  margin: 0;
+  flex: 1;
+  font-size: 15px;
+}
+
+.prompt .yt {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.clock {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.clock.low {
+  color: var(--danger);
+  animation: blink 0.8s steps(2) infinite;
+}
+
+/* A row with room kept for it: the cards passed (or passed to you) and the clock's note. */
+.note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 2px 12px;
+  height: 26px;
+  margin-top: -4px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.clock-note {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ your hand */
+
+.handbox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aside-cards {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+
+.hand {
+  --cw: 70px;
+  --lift: 14px;
+  position: relative;
+  width: 100%;
+  touch-action: manipulation;
+}
+
+.hand .dealing {
+  margin: 0;
+  padding: 30px 0;
+  text-align: center;
+}
+
+.hand .card {
+  --w: var(--cw);
+  position: absolute;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease-out,
+    filter 0.15s;
+}
+
+@media (hover: hover) {
+  .hand .card:hover:not(.lifted, .picked, .illegal) {
+    transform: translateY(-5px);
+  }
+}
+
+.hand .card.legal {
+  transform: translateY(-3px);
+}
+
+.hand .card.illegal {
+  filter: saturate(0.25) brightness(0.6);
+}
+
+.hand .card.lifted,
+.hand .card.picked {
+  transform: translateY(calc(-1 * var(--lift)));
+}
+
+/* A lower-row card lifts less, so the row above keeps a full strip to tap. */
+.hand .card.lower.lifted,
+.hand .card.lower.picked {
+  transform: translateY(-6px);
+}
+
+.hand .card.lifted {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 6px 14px rgb(0 0 0 / 0.5);
+}
+
+.hand .card.picked {
+  box-shadow:
+    0 0 0 3px var(--pin),
+    0 6px 14px rgb(0 0 0 / 0.5);
+}
+
+.hand .card.cursor {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
+/* Passed to you this hand: a strip of tape along the top until you play. */
+.hand .card.got::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  background:
+    linear-gradient(90deg, var(--tape-tick) 1px, transparent 1px) 0 0 / 5px 3px repeat-x,
+    var(--tape);
+  z-index: 3;
+}
+
+.hand .card.nope {
+  animation: shake 0.36s;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+.why {
+  margin: 0;
+  height: 1.45em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: 14px;
+  color: #ffb4a3;
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* Kept in the layout when there's nothing to press, so nothing moves. */
+.btn-act[hidden] {
+  display: inline-flex !important;
+  visibility: hidden;
+}
+
+.btn-act {
+  min-width: min(340px, 100%);
+  min-height: 44px;
+}
+
+.waiting {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--panel);
+  border-radius: 8px;
+  outline: 1.5px dashed var(--stitch);
+  outline-offset: -6px;
+}
+
+/* Beside the button, on screens with a keyboard. */
+.keys-hint {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(50% - 180px);
+  margin: 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+@media (hover: none), (max-width: 860px) {
+  .keys-hint {
+    display: none;
+  }
+}
+
+/* The home page's footer, readable over the attract's cloth. */
+.home-foot {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(10 16 13 / 0.75);
+}
+
+.score-panel .panel-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 0 4px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--panel-2);
+}
+
+/* ------------------------------------------------------------ scores */
+
+.scoreboard {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.scoreboard li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.scoreboard .pname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoreboard li.lead .pname::after {
+  content: " ✂";
+  color: var(--accent);
+}
+
+.meter {
+  display: inline-block;
+  width: 54px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.4);
+  overflow: hidden;
+  flex: none;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.sheet-wrap {
+  overflow-x: auto;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet th {
+  font-weight: 600;
+  padding: 4px;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px dashed var(--stitch);
+}
+
+.sheet th .mark {
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+}
+
+.sheet td {
+  padding: 3px 4px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+.sheet td .pts {
+  color: var(--muted);
+  margin-right: 5px;
+}
+
+.sheet td .run {
+  color: var(--chalk);
+  font-weight: 600;
+}
+
+.sheet td.moon .pts {
+  color: var(--accent-2);
+}
+
+.sheet .hn {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sheet .dir {
+  margin-left: 3px;
+  color: var(--accent);
+}
+
+.sheet-key {
+  margin: 6px 0 0;
+}
+
+.side-col .log {
+  height: 200px;
+}
+
+/* ------------------------------------------------------------ panels */
+
+.sheet-modal {
+  width: min(560px, 100%);
+}
+
+.handend-modal {
+  width: min(560px, 100%);
+  text-align: center;
+}
+
+.moon-line {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgb(232 182 74 / 0.12);
+  color: var(--accent-2);
+}
+
+.handend-table td:first-child {
+  text-align: left;
+}
+
+.bar-cell .meter {
+  width: 80px;
+}
+
+.bar-head span {
+  color: var(--accent-2);
+}
+
+.countdown {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.modal-foot {
+  flex-wrap: wrap;
+}
+
+.modal-foot .spacer {
+  flex: 1;
+}
+
+.results-modal .standings th:nth-child(2) {
+  text-align: left;
+}
+
+.results-modal .sheet-wrap {
+  margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------------ phones */
+
+/* Desktop: the game fits the window. The table takes what's left and its cards size to it. */
+@media (min-width: 861px) {
+  .screen-game {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .game-layout {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    padding: 10px 16px 10px;
+  }
+
+  .table-col {
+    min-height: 0;
+    gap: 6px;
+  }
+
+  .side-col {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .table {
+    flex: 1 1 0;
+    min-height: 250px;
+    container-type: size;
+    padding: 20px 12px 10px;
+    gap: 8px;
+  }
+
+  .trick-wrap {
+    --tw: clamp(44px, min(calc((100cqh - 160px) / 2.8), calc((100cqw - 330px) / 3)), 84px);
+  }
+
+  .seat.pos-top,
+  .seat.pos-bottom {
+    grid-template-columns: auto auto auto auto auto;
+    grid-template-areas: "head tags score cards flag";
+    padding: 6px 10px 9px;
+  }
+}
+
+/*
+ * Phones and narrow windows: one column. The play area (status bar to Play button) fills the
+ * visible height; the table is the part that gives, its trick cards sized to what's left
+ * (`--seats` is the room its top and bottom seats take). The scores and chat follow below.
+ */
+@media (max-width: 860px) {
+  .screen-game {
+    --top-h: 56px;
+    --pad: 10px;
+  }
+
+  .game-topbar {
+    height: var(--top-h);
+    padding-block: 0;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+    padding: var(--pad);
+  }
+
+  .table-col {
+    min-height: calc(100vh - var(--top-h) - var(--pad) * 2);
+    min-height: calc(100dvh - var(--top-h) - var(--pad) * 2);
+  }
+
+  .table {
+    --seats: 124px;
+    flex: 1 1 0;
+    min-height: 200px;
+    container-type: size;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  /*
+   * Cards as big as the height allows, up to the width's cap (`--tw-max`). When even that is too
+   * tall, the top and bottom cards overlap a little (the bottom one on top, the top one's corner
+   * still showing) before the cards shrink further.
+   */
+  .trick-wrap {
+    --room: calc(100cqh - var(--seats));
+    --tw: clamp(32px, calc(var(--room) / 2.25), var(--tw-max, 76px));
+    height: clamp(calc(var(--tw) * 2.2), var(--room), calc(var(--tw) * 2.8 + var(--gap) * 2.5));
+  }
+
+  .trick .slot-bottom {
+    z-index: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-topbar .brand {
+    font-size: 10px;
+  }
+
+  .status {
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .status .btn-small {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  /* One line, so the table never moves when a tag comes or goes. */
+  .status {
+    flex-wrap: nowrap;
+  }
+
+  .status-hand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status-tags {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .status .btn-small {
+    flex: none;
+  }
+
+  .status .pw {
+    display: none;
+  }
+
+  /* The target is on the score sheet; the trick count is in the hand. */
+  .status .tag-target,
+  .status .trick-n {
+    display: none;
+  }
+
+  .table {
+    --tw-max: 50px;
+    --gap: 8px;
+    gap: 8px;
+    padding: 17px 6px 6px;
+  }
+
+  .seat {
+    padding: 5px 6px 8px;
+    gap: 1px;
+    font-size: 12px;
+  }
+
+  .seat.pos-left,
+  .seat.pos-right {
+    width: 100%;
+    max-width: 96px;
+  }
+
+  .seat.pos-top,
+  .seat.pos-bottom {
+    column-gap: 8px;
+  }
+
+  .seat-head {
+    gap: 4px;
+  }
+
+  .seat .mark {
+    width: 12px;
+    height: 12px;
+  }
+
+  .seat .tag {
+    font-size: 10px;
+    padding: 0 3px;
+  }
+
+  .seat .chalk {
+    font-size: 10px;
+  }
+
+  /* Too narrow for a fan beside the name: the count says it. */
+  .seat.pos-left .fan,
+  .seat.pos-right .fan {
+    display: none;
+  }
+
+  .seat.pos-left .count .unit,
+  .seat.pos-right .count .unit {
+    display: inline;
+  }
+
+  .pin {
+    top: -10px;
+    right: 8px;
+    height: 18px;
+  }
+
+  .prompt {
+    font-size: 14px;
+    min-height: 2.7em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .note-row {
+    height: 44px;
+    font-size: 12px;
+  }
+
+  .why {
+    font-size: 13px;
+  }
+
+  .trick-note .flash,
+  .trick-note .peek-note {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  .btn-act {
+    width: 100%;
+  }
+
+  /* The level is on the table; here the names need the room. */
+  .results-modal .standings .tag:not(.tag-you) {
+    display: none;
+  }
+
+  .handend-table th:nth-child(5),
+  .handend-table td:nth-child(5) {
+    display: none;
+  }
+}
+
+/* The narrowest phones (320 px): smaller trick cards so the side seats keep their room. */
+@media (max-width: 360px) {
+  /* The arrow says which way. */
+  .status .dw {
+    display: none;
+  }
+
+  .game-topbar {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+
+  .game-topbar .topbar-right {
+    gap: 4px;
+  }
+
+  .game-topbar .btn {
+    padding-inline: 10px;
+  }
+
+  .status {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .status .btn-small {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .table {
+    --tw-max: 44px;
+    --gap: 6px;
+    gap: 6px;
+    padding: 16px 4px 5px;
+  }
+
+  .seat {
+    padding: 4px 5px 8px;
+  }
+
+  .seat-tags {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .seat .tag {
+    font-size: 9px;
+  }
+
+  .seat.pos-top .fan,
+  .seat.pos-bottom .fan {
+    display: none;
+  }
+
+  .seat .count .unit {
+    display: inline;
+  }
+}
+
+/*
+ * Short phones (375 × 667 down to 375 × 560): the whole play area still fits. Tighter bars,
+ * one-line seats without the CPU level or the card fan, and one-line note rows. The hand keeps
+ * its tap widths.
+ */
+@media (max-width: 560px) and (max-height: 760px) {
+  .screen-game {
+    --top-h: 50px;
+    --pad: 6px;
+  }
+
+  .game-topbar .btn {
+    min-height: 40px;
+  }
+
+  .table-col {
+    gap: 5px;
+  }
+
+  .status {
+    min-height: 28px;
+  }
+
+  .status .btn-small {
+    padding-block: 3px;
+  }
+
+  .table {
+    --seats: 66px;
+    --gap: 5px;
+    min-height: 168px;
+    gap: 5px;
+    padding: 14px 5px 4px;
+  }
+
+  .seat {
+    padding: 4px 8px 5px;
+    gap: 0;
+    outline-offset: -3px;
+  }
+
+  .seat-tags,
+  .seat .fan {
+    display: none;
+  }
+
+  .seat .count .unit {
+    display: inline;
+  }
+
+  .seat.pos-top,
+  .seat.pos-bottom {
+    grid-template-columns: auto auto auto auto;
+    grid-template-areas: "head score cards flag";
+    column-gap: 8px;
+  }
+
+  .seat.pos-top .seat-flag,
+  .seat.pos-bottom .seat-flag {
+    min-height: 0;
+    white-space: nowrap;
+  }
+
+  .seat-flag,
+  .seat-cards {
+    font-size: 11px;
+  }
+
+  .seat-flag {
+    min-height: 1.3em;
+  }
+
+  .pin {
+    top: -9px;
+    height: 16px;
+  }
+
+  .prompt-row {
+    min-height: 0;
+  }
+
+  .prompt {
+    font-size: 13px;
+    line-height: 1.25;
+    min-height: 2.5em;
+  }
+
+  .prompt .yt {
+    padding: 1px 6px;
+  }
+
+  .note-row {
+    height: 20px;
+    margin-top: -3px;
+    flex-wrap: nowrap;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  /* The cards come first; the clock's note gives way. */
+  .aside-cards {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .note-row .lw {
+    display: none;
+  }
+
+  .clock-note {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .handbox {
+    gap: 3px;
+  }
+
+  .why {
+    font-size: 12px;
+  }
+}

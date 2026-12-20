@@ -31,6 +31,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Leg Up | `/leg-up/` | `games/leg-up` | live | 5202 |
 | Tee Off | `/tee-off/` | `games/tee-off` | live | 5203 |
 | Tail Spin | `/tail-spin/` | `games/tail-spin` | live | 5197 |
+| Last Legs | `/last-legs/` | `games/last-legs` | live | 5198 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

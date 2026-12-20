@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Last Legs</title>
+    <meta name="description" content="A seaside-pier knockout race for up to eight: run, jump and dive over a funfair obstacle course, and be one of the first across the line. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Last Legs" />
+    <meta property="og:description" content="A seaside-pier knockout race for up to eight: run, jump and dive over a funfair obstacle course, and be one of the first across the line." />
+    <meta property="og:url" content="https://warrick.games/last-legs/" />
+    <meta property="og:image" content="https://warrick.games/last-legs/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Last Legs: a seaside-pier knockout race for up to eight." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1f6f7a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Last Legs <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <!-- The course from the start to the line, with everyone on it. -->
+        <div class="strip" id="strip" hidden>
+          <span class="strip-flag strip-start" aria-hidden="true"></span>
+          <div class="strip-track" id="strip-track"></div>
+          <span class="strip-flag strip-end" aria-hidden="true"></span>
+        </div>
+
+        <div class="hud" id="hud" hidden>
+          <div class="hud-left">
+            <div class="hud-chip round-chip">
+              <span class="round-name" id="hud-round"></span>
+              <span class="round-places" id="hud-places"></span>
+            </div>
+            <div class="hud-chip place-chip" id="hud-place" hidden>
+              <span class="place-big" id="hud-place-big"></span>
+              <span class="place-of" id="hud-place-of"></span>
+            </div>
+            <ol class="feed" id="feed" aria-label="What just happened" aria-live="polite"></ol>
+          </div>
+          <div class="hud-mid">
+            <div class="hud-chip clock-chip" id="clock-chip">
+              <span class="clock" id="hud-clock"></span>
+              <span class="clock-sub" id="hud-sub"></span>
+            </div>
+            <div class="section-name" id="section-name" hidden></div>
+          </div>
+          <ol class="board" id="board" aria-label="Standings"></ol>
+        </div>
+
+        <div class="banner" id="banner" hidden>
+          <div class="banner-small" id="banner-small"></div>
+          <div class="banner-big" id="banner-big"></div>
+          <div class="banner-under" id="banner-under"></div>
+        </div>
+
+        <div class="splash-note" id="splash-note" hidden>Splash! Back at the checkpoint…</div>
+
+        <div class="watching" id="watching" hidden>
+          <button class="btn btn-ghost watch-btn" id="watch-prev" aria-label="Watch the runner behind">◀</button>
+          <div class="watch-text">
+            <b id="watch-who"></b>
+            <span id="watch-why"></span>
+          </div>
+          <button class="btn btn-ghost watch-btn" id="watch-next" aria-label="Watch the runner ahead">▶</button>
+        </div>
+
+        <p class="keys-hint" id="keys-hint" hidden>
+          <kbd>←</kbd><kbd>→</kbd> run · <kbd>Space</kbd><kbd>↑</kbd> jump (hold for higher) · <kbd>↓</kbd><kbd>Shift</kbd> dive
+        </p>
+
+        <div class="touch" id="touch" hidden>
+          <div class="dpad" id="dpad" role="group" aria-label="Run left or right">
+            <div class="dpad-half" id="btn-left" aria-hidden="true">◀</div>
+            <div class="dpad-half" id="btn-right" aria-hidden="true">▶</div>
+          </div>
+          <div class="touch-buttons">
+            <div class="tbtn tbtn-dive" id="btn-dive" role="button" aria-label="Dive">Dive</div>
+            <div class="tbtn tbtn-jump" id="btn-jump" role="button" aria-label="Jump">Jump</div>
+          </div>
+        </div>
+
+        <!-- Between rounds: who's through, over the course. -->
+        <div class="card-back" id="interval" hidden>
+          <div class="modal interval-card" role="dialog" aria-labelledby="interval-title">
+            <h2 class="results-title" id="interval-title"></h2>
+            <p class="winner-line" id="interval-line"></p>
+            <table class="standings-table">
+              <tbody id="interval-rows"></tbody>
+            </table>
+            <div class="next-bar"><i id="interval-bar"></i></div>
+            <p class="hint center" id="interval-next"></p>
+          </div>
+        </div>
+
+        <aside class="chat-dock" id="chat-dock">
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- After the match -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <table class="standings-table">
+            <thead>
+              <tr><th></th><th>Runner</th><th>Went out</th><th>Wins</th></tr>
+            </thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/boot.ts"></script>
+  </body>
+</html>

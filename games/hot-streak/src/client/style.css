@@ -1,4 +1,4 @@
-@import "@warrick/kit/style.css";
+@import "@warrick/kit/style-tabletop.css";
 
 /* Hot Streak's colours: a charcoal table, ember orange heating to white, ivory dice. */
 :root {
@@ -28,6 +28,8 @@
   --logo-deep: #5a1405;
   --logo-glow: rgb(255 106 31 / 0.35);
   --code-shade: #a8340f;
+  /* The Tabletop theme mixes its buttons from this. */
+  --cloth: #2a201a;
   --die-face: #f7efdf;
   --die-shade: #e6d8bf;
   --die-edge: #8a6f55;
@@ -158,7 +160,8 @@
 
 .clock {
   font-family: var(--pixel);
-  font-size: 12px;
+  font-weight: 800;
+  font-size: 18px;
   color: var(--accent-2);
 }
 
@@ -377,7 +380,8 @@
   top: 42%;
   transform: translate(-50%, -50%) rotate(-8deg);
   font-family: var(--pixel);
-  font-size: 40px;
+  font-weight: 800;
+  font-size: 48px;
   line-height: 1;
   padding: 12px 18px;
   border: 4px solid currentColor;
@@ -443,7 +447,8 @@
   top: 16%;
   transform: translateX(-50%);
   font-family: var(--pixel);
-  font-size: 22px;
+  font-weight: 800;
+  font-size: 28px;
   white-space: nowrap;
   color: var(--h5);
   text-shadow:
@@ -501,7 +506,8 @@
 
 .risk-num {
   font-family: var(--pixel);
-  font-size: 28px;
+  font-weight: 800;
+  font-size: 34px;
   line-height: 1;
 }
 
@@ -779,7 +785,8 @@ kbd {
 
 .seat .score {
   font-family: var(--pixel);
-  font-size: 12px;
+  font-weight: 800;
+  font-size: 18px;
   flex: none;
 }
 
@@ -905,7 +912,8 @@ kbd {
 .score-table td:last-child {
   text-align: right;
   font-family: var(--pixel);
-  font-size: 11px;
+  font-weight: 800;
+  font-size: 16px;
   color: var(--accent-2);
   white-space: nowrap;
 }

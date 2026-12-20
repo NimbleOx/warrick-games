@@ -180,6 +180,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/depth-charge", "--", "--port", "5207", "--strictPort"],
       "port": 5207
+    },
+    {
+      "name": "chalk-up",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/chalk-up", "--", "--port", "5200", "--strictPort"],
+      "port": 5200
     }
   ]
 }

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Chalk Up</title>
+    <meta name="description" content="Top-down 8-ball pool with your friends, one against one or two against two, or against the CPU. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Chalk Up" />
+    <meta property="og:description" content="Top-down 8-ball pool with your friends, one against one or two against two." />
+    <meta property="og:url" content="https://warrick.games/chalk-up/" />
+    <meta property="og:image" content="https://warrick.games/chalk-up/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Chalk Up: top-down 8-ball pool with your friends." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0f1a24" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Chalk Up <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <canvas id="table" class="table-canvas" aria-label="The pool table"></canvas>
+
+        <div class="hud" id="hud">
+          <div class="side-panel" id="side-0" data-side="0"></div>
+          <div class="turn-chip" id="turn-chip">
+            <span class="turn-who" id="turn-who"></span>
+            <span class="clock" id="shot-clock"></span>
+            <span class="clock-bar"><i id="clock-bar"></i></span>
+          </div>
+          <div class="side-panel" id="side-1" data-side="1"></div>
+        </div>
+
+        <div class="callout" id="callout" hidden>
+          <div class="callout-big" id="callout-big"></div>
+          <div class="callout-small" id="callout-small"></div>
+        </div>
+
+        <div class="hint" id="hint" hidden></div>
+
+        <!-- Your shot: power, fine aim, spin -->
+        <div class="power" id="power" hidden>
+          <div class="power-label" id="power-label">Pull</div>
+          <div class="power-track" id="power-track" role="slider" aria-label="Shot power: drag down and let go to shoot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1">
+            <i class="power-fill" id="power-fill"></i>
+            <span class="power-grip" id="power-grip"></span>
+          </div>
+          <div class="power-pct" id="power-pct">0%</div>
+        </div>
+
+        <div class="tools" id="tools" hidden>
+          <button class="btn btn-ghost tool nudge" id="nudge-left" aria-label="Turn the aim left a touch" title="Turn the aim a touch (←)">⟲</button>
+          <button class="btn btn-ghost tool spin-btn" id="spin-btn" aria-label="Spin: where the cue strikes the ball" aria-expanded="false" title="Spin">
+            <span class="mini-ball"><i id="spin-dot-mini"></i></span>
+          </button>
+          <button class="btn btn-ghost tool nudge" id="nudge-right" aria-label="Turn the aim right a touch" title="Turn the aim a touch (→)">⟳</button>
+        </div>
+
+        <div class="spin-pad" id="spin-pad" hidden>
+          <div class="spin-title">Spin <span class="muted" id="spin-what">centre ball</span></div>
+          <div class="spin-ball" id="spin-ball"><i class="spin-dot" id="spin-dot"></i></div>
+          <div class="spin-foot">
+            <button class="btn btn-small btn-ghost" id="spin-reset">Centre</button>
+            <button class="btn btn-small" id="spin-done">Done</button>
+          </div>
+        </div>
+
+        <aside class="chat-dock" id="chat-dock">
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- After each rack -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <table class="standings-table">
+            <thead><tr><th>Player</th><th>Side</th><th>Racks won</th></tr></thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint-line center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

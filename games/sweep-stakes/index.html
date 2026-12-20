@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sweep Stakes</title>
+    <meta name="description" content="A minesweeper race for friends. Same field, no guessing, and every cell you clear charges trouble for your rivals. No accounts, just share a code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Sweep Stakes" />
+    <meta property="og:description" content="A minesweeper race for friends. Same field, no guessing, and every cell you clear charges trouble for your rivals. No accounts, just share a code." />
+    <meta property="og:url" content="https://warrick.games/sweep-stakes/" />
+    <meta property="og:image" content="https://warrick.games/sweep-stakes/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sweep Stakes: a minesweeper race where every cell you clear charges fog, cave-ins and magpies for your rivals." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0d17" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">SWEEP STAKES <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <div class="hud" id="hud">
+          <div class="hud-stat"><span class="label">Round</span><b id="hud-round">—</b></div>
+          <div class="hud-stat"><span class="label">Mines</span><b id="hud-mines">—</b></div>
+          <div class="hud-stat hud-clock"><span class="label" id="hud-clock-label">Time</span><b id="hud-clock">—</b></div>
+          <div class="hud-stat"><span class="label">Points</span><b id="hud-points">—</b></div>
+          <div class="hud-stat"><span class="label">Cleared</span><b id="hud-cleared">—</b></div>
+          <div class="hud-meter" id="hud-meter" title="The trouble meter: every cell you clear charges it. When it's full, it sends trouble (fog, a cave-in or a magpie) to a rival.">
+            <span class="label" id="hud-meter-label">Meter</span>
+            <div class="meter"><i id="hud-meter-fill"></i></div>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <p class="watching" id="watching" hidden></p>
+          <!-- Above the board, off its cells: the round's hint before the go, and trouble as it lands. -->
+          <div class="board-note" id="board-note">
+            <p class="round-note" id="round-note"></p>
+            <div class="trouble" id="trouble" hidden></div>
+          </div>
+          <div class="own" id="own">
+            <canvas id="own-canvas"></canvas>
+            <div class="freeze" id="freeze" hidden>
+              <div class="freeze-word">FROZEN</div>
+              <div class="freeze-secs" id="freeze-secs"></div>
+              <div class="freeze-bar"><i id="freeze-bar"></i></div>
+            </div>
+            <div class="banner" id="banner" hidden></div>
+          </div>
+          <button class="btn btn-small results-show" id="results-show" hidden>Standings</button>
+          <div class="board-tools" id="board-tools">
+            <button class="flag-mode" id="flag-mode" aria-pressed="false" title="Flag mode (F): a tap or left click flags instead of digging">
+              <span class="flag-icon" aria-hidden="true"></span><span id="flag-mode-text">Flag mode: off</span>
+            </button>
+          </div>
+          <p class="keys-hint" id="keys-hint"></p>
+        </div>
+
+        <aside class="side-col" id="side-col">
+          <div class="panel rivals-panel" id="rivals-panel">
+            <div class="panel-head"><h2 id="rivals-title">Rivals</h2></div>
+            <div class="rivals" id="rivals"></div>
+          </div>
+          <div class="panel score-panel" id="score-panel">
+            <div class="panel-head">
+              <h2>Scores</h2>
+              <span class="muted small" id="round-label"></span>
+            </div>
+            <ol id="scoreboard" class="scoreboard"></ol>
+            <ol class="feed" id="feed" aria-live="polite"></ol>
+          </div>
+          <div class="panel chat-panel" id="chat-panel">
+            <div class="panel-head"><h2>Chat</h2></div>
+            <ol class="log" data-log></ol>
+            <form class="chat-form" data-chat>
+              <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Say something…" aria-label="Chat message" />
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Between rounds, and the match's end -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title">Round over</h2>
+          <p class="winner-line" id="results-winner"></p>
+          <table class="standings" id="results-round">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Player</th>
+                <th>Cleared</th>
+                <th>Mines</th>
+                <th>Sent</th>
+                <th>Points</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="results-rows"></tbody>
+          </table>
+          <div id="results-match" hidden>
+            <h3 class="results-sub">The match</h3>
+            <table class="standings">
+              <thead><tr id="match-head"></tr></thead>
+              <tbody id="match-rows"></tbody>
+            </table>
+          </div>
+          <p class="results-next" id="results-next"></p>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="results-hide">See the board</button>
+            <span class="spacer"></span>
+            <button id="results-lobby" class="btn" data-action="lobby">Back to lobby</button>
+            <button id="results-again" class="btn btn-primary" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

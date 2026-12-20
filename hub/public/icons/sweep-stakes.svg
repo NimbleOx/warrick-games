@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#081e0e"/>
+  <rect x="3" y="3" width="7.6" height="7.6" rx="1.5" fill="#43c96d"/>
+  <rect x="12.2" y="3" width="7.6" height="7.6" rx="1.5" fill="#43c96d"/>
+  <rect x="21.4" y="3" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <rect x="3" y="12.2" width="7.6" height="7.6" rx="1.5" fill="#43c96d"/>
+  <rect x="12.2" y="12.2" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <rect x="21.4" y="12.2" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <rect x="3" y="21.4" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <rect x="12.2" y="21.4" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <rect x="21.4" y="21.4" width="7.6" height="7.6" rx="1.5" fill="#163c20"/>
+  <path d="M24.65 4.05h1.1v1.1h-1.1zM23.55 5.15h1.1v1.1h-1.1zM24.65 5.15h1.1v1.1h-1.1zM24.65 6.25h1.1v1.1h-1.1zM24.65 7.35h1.1v1.1h-1.1zM23.55 8.45h1.1v1.1h-1.1zM24.65 8.45h1.1v1.1h-1.1zM25.75 8.45h1.1v1.1h-1.1z" fill="#bcedc5"/>
+  <path d="M14.35 13.25h1.1v1.1h-1.1zM15.45 13.25h1.1v1.1h-1.1zM16.55 13.25h1.1v1.1h-1.1zM16.55 14.35h1.1v1.1h-1.1zM14.35 15.45h1.1v1.1h-1.1zM15.45 15.45h1.1v1.1h-1.1zM16.55 15.45h1.1v1.1h-1.1zM14.35 16.55h1.1v1.1h-1.1zM14.35 17.65h1.1v1.1h-1.1zM15.45 17.65h1.1v1.1h-1.1zM16.55 17.65h1.1v1.1h-1.1z" fill="#eef0fa"/>
+  <path d="M6.25 22.45h1.1v1.1h-1.1zM5.15 23.55h1.1v1.1h-1.1zM6.25 23.55h1.1v1.1h-1.1zM6.25 24.65h1.1v1.1h-1.1zM6.25 25.75h1.1v1.1h-1.1zM5.15 26.85h1.1v1.1h-1.1zM6.25 26.85h1.1v1.1h-1.1zM7.35 26.85h1.1v1.1h-1.1z" fill="#bcedc5"/>
+  <path d="M14.8 4.3V9.3" stroke="#0b0d17" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M14.8 4.1L18.4 5.7L14.8 7.3Z" fill="#ed6257"/>
+</svg>

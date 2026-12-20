@@ -1,0 +1,899 @@
+@import "@warrick/kit/style.css";
+
+/* Sweep Stakes' colours: a warm amber, like a claim stake's pennant in the sun. Ice is pale blue. */
+:root {
+  --accent: #ffad33;
+  --accent-edge: #ffd08a;
+  --accent-ink: #2a1600;
+  --accent-hi: #ffbf5c;
+  --accent-hi-edge: #ffe6bf;
+  --logo: #ffc25c;
+  --logo-shade: #b0601a;
+  --logo-deep: #4a2208;
+  --code-shade: #8a4a12;
+  --ice: #a8dcff;
+  --ice-deep: #2b5a80;
+}
+
+/* ------------------------------------------------------------ game screen */
+
+.screen-game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-topbar {
+  padding: 6px 16px;
+}
+
+/* Desktop: the HUD and our board in the middle, rivals, scores and chat to the side. */
+.game-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "hud side"
+    "stage side";
+  gap: 12px 14px;
+  padding: 12px 16px 16px;
+  align-items: start;
+}
+
+.hud {
+  grid-area: hud;
+}
+
+.stage {
+  grid-area: stage;
+}
+
+.side-col {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The scores come first: they're what has to show the whole time, however many rivals there are. */
+@media (min-width: 901px) {
+  .score-panel {
+    order: -1;
+  }
+
+  /* Room for "41% · frozen 2.1s" on a narrow card, without cutting it short. */
+  .rival .rival-status {
+    min-height: 2.5em;
+    white-space: normal;
+  }
+}
+
+/* ------------------------------------------------------------ HUD */
+
+/*
+ * Nothing in the HUD is cut short. Labels are at most 7 characters of the 9px pixel font with its
+ * 0.06em spacing (9.54px each: 67px), values at most 6 of 13px ("Hurry!" is a label; values are
+ * "1/3", "0:15", "-3", "100%", "600": 4). So a stat cell needs 67 + 24 padding: 92px. Cells never
+ * shrink below that; when a row can't hold five of them and the meter (180px), the meter wraps to
+ * a row of its own (below about 654px of HUD: a desktop window under about 1015px wide).
+ */
+.hud {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px;
+  background: var(--line);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hud > div {
+  background: var(--panel);
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-stat {
+  flex: 1 0 auto;
+  min-width: 92px;
+}
+
+.hud .label {
+  white-space: nowrap;
+}
+
+.hud b {
+  font-family: var(--pixel);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* The clock running low, and the last seconds once someone's finished: a bright red that reads on the dark HUD. */
+.hud-clock b.low,
+.hud.hurry .hud-clock b,
+.hud.hurry .hud-clock .label {
+  color: #ff9e9e;
+}
+
+.hud.hurry .hud-clock b {
+  animation: hurry 1s ease-in-out infinite;
+}
+
+@keyframes hurry {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.hud-meter {
+  flex: 2 0 180px;
+}
+
+.meter {
+  height: 10px;
+  background: var(--field);
+  border: 2px solid var(--line-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, var(--accent-hi) 6px 8px);
+  transition: width 0.2s steps(4);
+}
+
+.hud-meter.charged .meter {
+  border-color: var(--accent);
+  animation: blink 0.5s steps(2) 3;
+}
+
+/* ------------------------------------------------------------ our board */
+
+.stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.watching {
+  margin: 24px 0;
+  padding: 10px 14px;
+  border: 2px dashed var(--line-2);
+  border-radius: 6px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.own {
+  position: relative;
+  line-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.own canvas {
+  display: block;
+  touch-action: manipulation;
+  image-rendering: pixelated;
+}
+
+/* Overlays over the board: none of them takes the pointer, so the board under them still plays. */
+.banner,
+.freeze,
+.trouble {
+  position: absolute;
+  pointer-events: none;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.banner {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-shadow: 0 2px 8px #000;
+}
+
+.banner .big {
+  font-family: var(--pixel);
+  font-size: clamp(30px, 9vw, 64px);
+  color: var(--accent);
+  text-shadow:
+    4px 4px 0 #000,
+    0 0 24px rgb(0 0 0 / 0.8);
+}
+
+.banner .sub {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(8 10 20 / 0.85);
+  max-width: min(340px, 90%);
+}
+
+/* Cleared, or the round's over: a strip at the top, so the board stays readable. */
+.banner.small {
+  inset: 0 0 auto;
+  justify-content: flex-start;
+  padding: 10px;
+  gap: 6px;
+}
+
+.banner.small .big {
+  font-size: clamp(14px, 4vw, 20px);
+  padding: 8px 12px;
+  background: rgb(8 10 20 / 0.85);
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.banner.small .sub {
+  font-size: 12px;
+}
+
+/* The 3-2-1: big, but see-through, so the opening can be read through it. */
+.banner.count {
+  text-shadow: none;
+}
+
+.banner.count .big {
+  color: rgb(255 173 51 / 0.42);
+  text-shadow: 3px 3px 0 rgb(0 0 0 / 0.3);
+}
+
+.freeze {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgb(150 205 255 / 0.16);
+  box-shadow: inset 0 0 0 3px var(--ice);
+}
+
+.freeze-word {
+  font-family: var(--pixel);
+  font-size: clamp(20px, 6vw, 36px);
+  color: var(--ice);
+  text-shadow:
+    3px 3px 0 var(--ice-deep),
+    0 0 18px rgb(0 0 0 / 0.8);
+}
+
+.freeze-secs {
+  font-family: var(--pixel);
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.freeze-bar {
+  width: min(180px, 60%);
+  height: 10px;
+  border: 2px solid var(--ice);
+  background: rgb(8 10 20 / 0.7);
+}
+
+.freeze-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ice);
+}
+
+/* A move tried while frozen, or before the go: the overlay says why. */
+.pulse {
+  animation: pulse 0.35s steps(3);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  33% {
+    transform: translateX(-6px);
+  }
+  66% {
+    transform: translateX(6px);
+  }
+}
+
+/* The strip above the board, as wide as it: the round's hint before the go, trouble as it lands. Its
+ * height is kept, so the board never moves when something shows in it. */
+.board-note {
+  position: relative;
+  flex: none;
+  height: 42px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.round-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.trouble {
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  background: rgb(8 10 20 / 0.9);
+  border: 2px solid var(--danger);
+  animation: drop-in 0.25s steps(3);
+}
+
+.trouble[data-kind="fog"] {
+  border-color: #c7cde8;
+}
+
+.trouble[data-kind="magpie"] {
+  border-color: #7fb0ff;
+}
+
+.trouble-big {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.trouble-big small {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.trouble-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
+.results-show {
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------ flag mode and hints */
+
+/* Only the switch takes the pointer: the rest of the strip lets taps through to the board under it. */
+.board-tools {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+.board-tools > * {
+  pointer-events: auto;
+}
+
+.flag-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--pixel);
+  font-size: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.flag-mode:hover {
+  background: var(--btn-hover);
+}
+
+.flag-mode.on {
+  border-color: var(--accent);
+  background: #3a2508;
+  color: var(--accent-hi-edge);
+  box-shadow: 0 0 0 2px rgb(255 173 51 / 0.25);
+}
+
+/* A little stake with a pennant. */
+.flag-icon {
+  width: 12px;
+  height: 18px;
+  flex: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 2px 1px / 9px 6px no-repeat,
+    linear-gradient(#c89a62, #c89a62) 0 0 / 3px 18px no-repeat;
+  opacity: 0.55;
+}
+
+.flag-mode.on .flag-icon {
+  opacity: 1;
+}
+
+.keys-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  margin: 0 1px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------ rivals */
+
+/* Three across in the side column, so seven rivals and the scores still fit a laptop's screen. */
+.rivals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.rival {
+  --pc: var(--muted);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border: 2px solid var(--line);
+  border-top-color: var(--pc);
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* The name has the card's whole width; the share cleared leads the status line. */
+.rival-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--pc);
+}
+
+.rival-board {
+  position: relative;
+  width: 100%;
+}
+
+.rival-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.rival-flag {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  font-size: 8px;
+  color: #fff;
+  text-shadow:
+    1px 1px 0 #000,
+    0 0 6px #000;
+  pointer-events: none;
+}
+
+.meter-small {
+  height: 6px;
+  border-width: 1px;
+}
+
+.rival-status {
+  min-height: 1.2em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rival.frozen .rival-status {
+  color: var(--ice);
+}
+
+.rival.frozen .rival-board {
+  outline: 2px solid var(--ice);
+}
+
+.rival.done .rival-status {
+  color: var(--accent);
+}
+
+.rival.gone {
+  opacity: 0.45;
+}
+
+.rival.hit {
+  border-color: var(--danger);
+  animation: blink 0.3s steps(2) 3;
+}
+
+/* ------------------------------------------------------------ scores and feed */
+
+.scoreboard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.scoreboard li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 2px solid transparent;
+  overflow: hidden;
+}
+
+.scoreboard li.me {
+  border-color: var(--line-2);
+}
+
+.scoreboard li.gone {
+  opacity: 0.55;
+}
+
+.scoreboard .pts {
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.scoreboard .meta {
+  grid-column: 2 / -1;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.scoreboard .meta:empty {
+  display: none;
+}
+
+.feed {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.feed:empty {
+  display: none;
+}
+
+.feed li {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--field);
+  transition: opacity 0.6s;
+}
+
+.feed li.old {
+  opacity: 0;
+}
+
+.feed b {
+  font-weight: 600;
+}
+
+.side-col .log {
+  height: 180px;
+}
+
+/* ------------------------------------------------------------ results */
+
+.results-sub {
+  margin: 4px 0 8px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.results-next {
+  margin: 0 0 12px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.results-next:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------ touch screens */
+
+@media (pointer: coarse) {
+  .flag-mode {
+    min-height: 56px;
+    width: min(100%, 420px);
+    font-size: 12px;
+  }
+
+  .flag-icon {
+    width: 16px;
+    height: 24px;
+    background:
+      linear-gradient(var(--accent), var(--accent)) 3px 1px / 12px 8px no-repeat,
+      linear-gradient(#c89a62, #c89a62) 0 0 / 4px 24px no-repeat;
+  }
+}
+
+/* ------------------------------------------------------------ narrow screens: one column */
+
+@media (max-width: 900px) {
+  .game-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  /* The side column's panels take their own places: rivals above the board, the rest below. */
+  .side-col {
+    display: contents;
+  }
+
+  /* The HUD stays at the top while the board scrolls: the mine count, the clock and the points always show. */
+  .hud {
+    order: 1;
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.55);
+  }
+
+  .rivals-panel {
+    order: 2;
+  }
+
+  .stage {
+    order: 3;
+  }
+
+  .score-panel {
+    order: 4;
+  }
+
+  .chat-panel {
+    order: 5;
+  }
+
+  .rivals-panel {
+    padding: 6px;
+  }
+
+  .rivals-panel .panel-head {
+    display: none;
+  }
+
+  /* The rivals as a strip that scrolls sideways. */
+  .rivals {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  /*
+   * Compact cards, so the board starts high: the small board beside the name, the share and the
+   * meter. About 46px tall; a card is as wide as its name ("CPU Nugget": about 103px), so three
+   * fit a 360px screen.
+   */
+  .rival {
+    flex: 0 0 auto;
+    max-width: 150px;
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-areas:
+      "board name"
+      "board status"
+      "board meter";
+    align-items: center;
+    gap: 2px 5px;
+    padding: 3px 5px 3px 3px;
+    font-size: 10px;
+  }
+
+  .rival-board {
+    grid-area: board;
+    align-self: start;
+  }
+
+  .rival-name {
+    grid-area: name;
+  }
+
+  .rival-status {
+    grid-area: status;
+    font-size: 9px;
+    /* The status doesn't widen the card as it changes. */
+    contain: inline-size;
+  }
+
+  .rival .meter-small {
+    grid-area: meter;
+    height: 5px;
+  }
+
+  /* Too small a board for the trouble's word: the status line says it instead. */
+  .rival-flag {
+    display: none;
+  }
+
+  /* The flag switch stays within thumb's reach while the board scrolls. */
+  .board-tools {
+    position: sticky;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+  }
+}
+
+@media (max-width: 760px) {
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /*
+   * Five cells to a row. At 360px wide each is (360 - 16 - 4 - 8) / 5 = 66.4px, 58.4 inside the
+   * padding: labels at 8px with no extra spacing take 8px a character, so "CLEARED" (7) is 56px and
+   * "HURRY!" 48; values at 10px are at most 4 characters, 40px.
+   */
+  .hud > div {
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .hud .label {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .hud b {
+    font-size: 10px;
+  }
+
+  .hud-meter {
+    grid-column: 1 / -1;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px !important;
+  }
+
+  .hud-meter .label {
+    flex: none;
+  }
+
+  .hud-meter .meter {
+    flex: 1;
+  }
+
+  .game-topbar .brand {
+    font-size: 10px;
+  }
+
+  .standings th:nth-child(4),
+  .standings td:nth-child(4),
+  .standings th:nth-child(5),
+  .standings td:nth-child(5) {
+    display: none;
+  }
+
+  /* The match table has one column a round: keep them all there. */
+  #results-match .standings th,
+  #results-match .standings td {
+    display: table-cell;
+  }
+
+  .trouble-big {
+    font-size: 10px;
+  }
+
+  /* The kit sets this too, but .game-topbar above would win. */
+  .topbar {
+    padding: 8px 10px;
+  }
+}
+
+/*
+ * A phone: the top bar holds "Reconnecting…" without spilling sideways (it needed about 425px). At 360px there's
+ * 340px inside it: the name at 8px (96px), the gap, the status at 11px (about 100px), the sound
+ * button (38px) and Leave (about 69px) come to about 325px. The game's code goes while the status
+ * shows (it's in the share link and the lobby), and a longer status wraps.
+ */
+@media (max-width: 480px) {
+  .game-topbar {
+    gap: 8px;
+  }
+
+  .game-topbar .brand {
+    font-size: 8px;
+  }
+
+  .game-topbar:has(.conn:not(:empty)) .brand .muted {
+    display: none;
+  }
+
+  .game-topbar .topbar-right {
+    min-width: 0;
+  }
+
+  .game-topbar .conn {
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .game-topbar [data-action="leave"] {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}

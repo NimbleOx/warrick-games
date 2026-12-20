@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" rx="6" fill="#0b0d17"/>
+  <!-- a raised turf tile -->
+  <rect x="4" y="18" width="24" height="10" fill="#3c7a3a"/>
+  <rect x="4" y="18" width="24" height="2" fill="#5fae4e"/>
+  <rect x="4" y="26" width="24" height="2" fill="#234a24"/>
+  <!-- the stake, driven in -->
+  <rect x="11" y="5" width="3" height="18" fill="#c89a62"/>
+  <rect x="11" y="5" width="1" height="18" fill="#e8c08a"/>
+  <rect x="11" y="22" width="3" height="2" fill="#8a6234"/>
+  <!-- its pennant -->
+  <rect x="14" y="5" width="10" height="2" fill="#ffad33"/>
+  <rect x="14" y="7" width="8" height="2" fill="#ffad33"/>
+  <rect x="14" y="9" width="6" height="2" fill="#e08a1a"/>
+  <rect x="14" y="11" width="3" height="1" fill="#e08a1a"/>
+</svg>

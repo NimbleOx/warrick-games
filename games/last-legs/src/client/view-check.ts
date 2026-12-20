@@ -9,6 +9,7 @@
  *   &n=8                how many runners
  *   &cpu=hard           the CPUs' level (default: a mix)
  *   &play=1             slot 0 is yours: ← → or A/D, Space/W/↑ jump, Shift/S/↓ dive
+ *   &away=5             a runner to draw as away (default: none)
  *   &gallery=1          every pose side by side, standing still (no race)
  *   &speed=0.25         slow motion
  *
@@ -55,6 +56,7 @@ const play = q.get("play") === "1";
 const gallery = q.get("gallery") === "1";
 let speed = num("speed", 1);
 let focus = num("focus", 0);
+const awaySlot = num("away", -1);
 const MIX: CpuLevel[] = ["hard", "normal", "easy", "normal", "hard", "normal", "easy", "normal"];
 const NAMES = ["Shanks", "Stilts", "Totter", "Pins", "Gams", "Hobble", "Lanky", "Trotter"];
 
@@ -103,7 +105,7 @@ function start(): void {
         name: play && r.slot === 0 ? "You" : NAMES[r.slot],
         color: PLAYER_COLORS[r.slot],
         me: play && r.slot === 0,
-        away: r.slot === 5,
+        away: r.slot === awaySlot,
         r,
         x: r.x,
         y: r.y,

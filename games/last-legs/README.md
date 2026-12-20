@@ -4,7 +4,7 @@ A multiplayer, browser-based knockout obstacle race for up to 8 players. Everyon
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object that runs the race in real time.
 
-**Status: not deployed yet.** It will be at https://warrick.games/last-legs/.
+**Status: live** at https://warrick.games/last-legs/.
 
 ## Playing
 
@@ -142,7 +142,7 @@ Hard all but never falls or is knocked over (0.13 a run at worst, on Treadmill).
 
 ## Deploying
 
-`npm run deploy -w games/last-legs` builds it and deploys it to **https://warrick.games/last-legs/**. The root README explains how the games share warrick.games. `localStorage` keys start with `ll.`. The hub card and the sharing card (`public/og.png`) come after the first deploy.
+`npm run deploy -w games/last-legs` builds it and deploys it to **https://warrick.games/last-legs/**. The root README explains how the games share warrick.games. `localStorage` keys start with `ll.`. Its hub card is in `hub/public/index.html`, with the picture `hub/public/studio/last-legs.jpg` (a frame of the game's own canvas, from `?check`), and `npm run share-cards -- last-legs` draws the sharing card (`public/og.png`) from them.
 
 ## How it works
 

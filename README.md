@@ -37,6 +37,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Land Grab | `/land-grab/` | `games/land-grab` | live | 5195 |
 | Depth Charge | `/depth-charge/` | `games/depth-charge` | live | 5207 |
 | Slippery Slope | `/slippery-slope/` | `games/slippery-slope` | in development | 5204 |
+| Chalk Up | `/chalk-up/` | `games/chalk-up` | live | 5200 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

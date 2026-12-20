@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <radialGradient id="felt" cx="0.5" cy="0.45" r="0.7">
+      <stop offset="0" stop-color="#2f8fa8"/>
+      <stop offset="1" stop-color="#155166"/>
+    </radialGradient>
+    <radialGradient id="eight" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#4a4f5c"/>
+      <stop offset="0.55" stop-color="#14161c"/>
+      <stop offset="1" stop-color="#050608"/>
+    </radialGradient>
+    <radialGradient id="cue" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.7" stop-color="#ece6d6"/>
+      <stop offset="1" stop-color="#b9b19c"/>
+    </radialGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#6b3f24"/>
+  <rect x="3" y="3" width="26" height="26" rx="4" fill="url(#felt)"/>
+  <circle cx="20" cy="17" r="7.5" fill="url(#eight)"/>
+  <circle cx="19.2" cy="16.2" r="3.4" fill="#f6f3ea"/>
+  <text x="19.2" y="18.1" font-family="Arial, sans-serif" font-size="5.4" font-weight="700" text-anchor="middle" fill="#14161c">8</text>
+  <circle cx="9" cy="10" r="4" fill="url(#cue)"/>
+</svg>

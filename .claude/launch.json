@@ -186,6 +186,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/slippery-slope", "--", "--port", "5204", "--strictPort"],
       "port": 5204
+    },
+    {
+      "name": "chalk-up",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/chalk-up", "--", "--port", "5200", "--strictPort"],
+      "port": 5200
     }
   ]
 }

@@ -1,0 +1,961 @@
+@import "@warrick/kit/style-studio.css";
+
+/* Chalk Up: the Studio look. Chalk blue and warm brass on a dark slate room, the table drawn
+   full-bleed on a canvas with the HUD floating over its rails. */
+
+:root {
+  --accent: #4f9fe6;
+  --accent-edge: #2f74b8;
+  --accent-ink: #06182b;
+  --accent-hi: #7cbcf2;
+  --accent-hi-edge: #4f9fe6;
+  --logo: #9fd2ff;
+  --logo-shade: #2f6fb4;
+  --logo-deep: #163a63;
+  --code-shade: #2f6fb4;
+  --accent-2: #f0c26a;
+  --bg: #0d1219;
+  --panel: #141c27;
+  --panel-2: #1b2633;
+  --hud: rgb(10 15 22 / 0.72);
+  --hud-line: rgb(255 255 255 / 0.12);
+  --brass: #f0c26a;
+  --good: #5fd39a;
+  --warn: #ffcf5a;
+  --hot: #ff6a5f;
+}
+
+/* ------------------------------------------------------------ home */
+
+.screen-home .attract {
+  object-fit: fill;
+}
+
+.screen-home .home-card,
+.screen-home .hub-link,
+.screen-home .home-foot {
+  z-index: 1;
+}
+
+.screen-home .home-foot {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgb(10 15 22 / 0.6);
+  color: rgb(255 255 255 / 0.8);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+/* ------------------------------------------------------------ the game screen */
+
+.screen-game {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.screen-game[hidden] {
+  display: none;
+}
+
+.game-topbar {
+  flex: none;
+}
+
+.game-topbar .brand {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.table-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.stage.aiming .table-canvas {
+  cursor: crosshair;
+}
+
+.stage.placing .table-canvas {
+  cursor: grab;
+}
+
+/* ------------------------------------------------------------ HUD: the two sides and the turn */
+
+.hud {
+  position: absolute;
+  inset: 8px 10px auto 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.side-panel {
+  --pc: #888;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  max-width: 340px;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--hud-line);
+  border-radius: 14px;
+  background: var(--hud);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+#side-1 {
+  justify-self: end;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.side-panel.up {
+  border-color: var(--pc);
+  box-shadow:
+    0 0 0 1px var(--pc),
+    0 0 22px color-mix(in srgb, var(--pc) 45%, transparent);
+}
+
+.side-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+#side-1 .side-names {
+  justify-content: flex-end;
+}
+
+.side-names .pn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.side-names .pn.next {
+  opacity: 1;
+}
+
+.side-names .pn i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.side-names .pn.next::after {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--pc);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.side-names .pn.away {
+  font-style: italic;
+}
+
+.side-group {
+  min-height: 1.5em;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.side-group b {
+  color: var(--brass);
+  font-weight: 800;
+}
+
+.side-balls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  overflow: hidden;
+}
+
+#side-1 .side-balls {
+  justify-content: flex-end;
+}
+
+/* The small balls left on the table: solids, stripes (a band) and the eight. */
+.mb {
+  --c: #888;
+  position: relative;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), transparent 42%),
+    radial-gradient(circle at 50% 50%, var(--c) 60%, color-mix(in srgb, var(--c) 60%, #000) 100%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  font-size: 0;
+}
+
+.mb.stripe {
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.55), transparent 42%),
+    linear-gradient(180deg, #f3efe3 0 24%, var(--c) 24% 76%, #f3efe3 76% 100%);
+}
+
+.mb::after {
+  content: "";
+  position: absolute;
+  inset: 4.5px;
+  border-radius: 50%;
+  background: #f6f2e6;
+}
+
+.mb.eight::after {
+  inset: 4px;
+}
+
+.mb.gone {
+  opacity: 0.18;
+}
+
+.side-meta {
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* Whose shot, and the shot clock. */
+.turn-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 132px;
+  padding: 6px 14px 7px;
+  border: 1px solid var(--hud-line);
+  border-radius: 14px;
+  background: var(--hud);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+}
+
+.turn-who {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.turn-who.mine {
+  color: var(--logo);
+}
+
+.turn-chip .clock {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.turn-chip .clock.paused {
+  color: rgb(255 255 255 / 0.45);
+}
+
+.turn-chip .clock.low {
+  color: var(--hot);
+  animation: pulse 0.5s ease-in-out infinite alternate;
+}
+
+.clock-bar {
+  width: 100%;
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+
+.clock-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.clock-bar i.low {
+  background: var(--hot);
+}
+
+@keyframes pulse {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+/* A short landscape screen (a phone on its side): the sides go down the left and right of the
+   table, the turn under the left side's panel. The script places the rest beside them. */
+.stage.hud-side .hud {
+  inset: 6px 6px auto 6px;
+  grid-template-columns: var(--side-w, 120px) minmax(0, 1fr) var(--side-w, 120px);
+  grid-template-areas:
+    "a . b"
+    "c . .";
+  gap: 6px;
+}
+
+.stage.hud-side #side-0 {
+  grid-area: a;
+}
+
+.stage.hud-side #side-1 {
+  grid-area: b;
+}
+
+.stage.hud-side .turn-chip {
+  grid-area: c;
+  justify-self: stretch;
+  min-width: 0;
+}
+
+.stage.hud-side .turn-who {
+  max-width: 100%;
+}
+
+.stage.hud-side .side-panel {
+  max-width: none;
+  padding: 5px 7px 6px;
+}
+
+.stage.hud-side .side-names {
+  font-size: 12px;
+  gap: 1px 6px;
+}
+
+.stage.hud-side .side-group {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.stage.hud-side .side-balls {
+  gap: 2px;
+  height: 14px;
+}
+
+.stage.hud-side .mb {
+  width: 11px;
+  height: 11px;
+}
+
+.stage.hud-side .mb::after {
+  inset: 3.2px;
+}
+
+.stage.hud-side .side-meta {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.stage.hud-side .tool {
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+}
+
+.stage.hud-side .tools {
+  gap: 4px;
+}
+
+.stage.hud-side .mini-ball {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------------ what just happened */
+
+.callout {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  transform: translateX(-50%);
+  max-width: min(640px, calc(100% - 24px));
+  width: max-content;
+  padding: 7px 16px 8px;
+  border-radius: 16px;
+  background: rgb(10 15 22 / 0.82);
+  border: 1px solid var(--hud-line);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  z-index: 4;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+  animation: drop-in 0.25s ease-out;
+}
+
+.callout-big {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.callout-small {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.callout-small:empty {
+  display: none;
+}
+
+.callout.foul {
+  border-color: rgb(255 106 95 / 0.7);
+}
+
+.callout.foul .callout-big {
+  color: #ffb0a8;
+}
+
+.callout.good .callout-big {
+  color: #b8f0cf;
+}
+
+.callout.end {
+  padding: 12px 22px 14px;
+  border-color: rgb(240 194 106 / 0.7);
+}
+
+.callout.end .callout-big {
+  font-size: 24px;
+  color: var(--brass);
+}
+
+.callout b {
+  color: var(--brass);
+}
+
+@keyframes drop-in {
+  from {
+    transform: translate(-50%, -8px);
+    opacity: 0;
+  }
+}
+
+.stage > .hint {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgb(10 15 22 / 0.72);
+  color: rgb(255 255 255 / 0.9);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.stage > .hint.mine {
+  color: #fff;
+  background: rgb(22 50 80 / 0.85);
+  border: 1px solid rgb(124 188 242 / 0.45);
+}
+
+.stage > .hint.inhand {
+  background: rgb(60 46 14 / 0.88);
+  border: 1px solid rgb(240 194 106 / 0.55);
+}
+
+.stage > .hint kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.16);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ the power meter */
+
+.power {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 54px;
+  z-index: 5;
+}
+
+.power-label,
+.power-pct {
+  font-size: 12px;
+  font-weight: 800;
+  color: rgb(255 255 255 / 0.85);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.power-track {
+  position: relative;
+  width: 40px;
+  height: var(--power-h, min(46vh, 300px));
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02)), rgb(10 15 22 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.power-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  background: linear-gradient(180deg, #5fd39a, #f0c26a 55%, #ff6a5f);
+  background-size: 100% var(--power-h, min(46vh, 300px));
+  opacity: 0.9;
+}
+
+.power-grip {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbf7ec, #c9c1aa);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+.power.armed .power-track {
+  border-color: rgb(240 194 106 / 0.7);
+}
+
+.power.keyed .power-track {
+  border-color: rgb(124 188 242 / 0.8);
+}
+
+/* ------------------------------------------------------------ fine aim and spin */
+
+.tools {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.tool {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: rgb(10 15 22 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  color: #fff;
+  touch-action: none;
+}
+
+.mini-ball {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #ece6d6 60%, #b9b19c);
+}
+
+.mini-ball i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #3d7fd0;
+}
+
+.spin-pad {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 190px;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: rgb(14 20 30 / 0.94);
+  border: 1px solid var(--hud-line);
+  box-shadow: var(--shadow);
+  color: #fff;
+  z-index: 6;
+}
+
+.spin-title {
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.spin-title .muted {
+  font-weight: 700;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.6);
+}
+
+.spin-ball {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #ffffff, #efe9da 55%, #b9b19c);
+  box-shadow:
+    inset 0 -6px 14px rgb(0 0 0 / 0.25),
+    0 4px 14px rgb(0 0 0 / 0.4);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.spin-ball::before,
+.spin-ball::after {
+  content: "";
+  position: absolute;
+  background: rgb(0 0 0 / 0.12);
+}
+
+.spin-ball::before {
+  left: 50%;
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+}
+
+.spin-ball::after {
+  top: 50%;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+}
+
+.spin-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: #3d7fd0;
+  box-shadow:
+    0 0 0 3px rgb(61 127 208 / 0.3),
+    0 1px 3px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+.spin-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* ------------------------------------------------------------ chat */
+
+.chat-dock {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 270px;
+  max-height: 40%;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(10 15 22 / 0.72);
+  color: #fff;
+  z-index: 4;
+}
+
+.chat-dock.open {
+  display: flex;
+}
+
+.chat-dock .log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  font-size: 13px;
+}
+
+.chat-dock input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------ the rack's results */
+
+.results-modal {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+@media (max-height: 480px) {
+  .results-modal {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .results-modal .standings-table td {
+    padding: 4px 6px;
+  }
+
+  .results-modal .standings-table {
+    margin-bottom: 10px;
+  }
+}
+
+.results-title {
+  font-family: var(--display);
+  font-size: var(--fs-title) !important;
+  font-weight: 800;
+  margin: 0;
+  color: var(--brass) !important;
+  text-shadow: none !important;
+}
+
+.winner-line {
+  color: rgb(255 255 255 / 0.85) !important;
+}
+
+.winner-line b {
+  color: var(--brass);
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table th {
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.standings-table td {
+  padding: 7px 6px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.standings-table td.who,
+.standings-table th:first-child {
+  text-align: left;
+}
+
+.standings-table tr.me td {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.standings-table tr.won td {
+  color: var(--brass);
+  font-weight: 800;
+}
+
+td.who i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+.results-modal .modal-foot {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.results-modal .hint-line {
+  margin: 10px 0 0;
+  font-size: var(--fs-sm);
+  color: rgb(255 255 255 / 0.6);
+}
+
+.results-modal .hint-line:empty {
+  display: none;
+}
+
+/* The lobby: which side each player is on. */
+.tag-side {
+  background: rgb(79 159 230 / 0.25);
+}
+
+.tag-side.s1 {
+  background: rgb(240 194 106 / 0.25);
+}
+
+/* A phone held upright: a slimmer meter in the gutter beside the table, the buttons under it. */
+.stage.portrait .power {
+  width: 40px;
+}
+
+.stage.portrait .power-track {
+  width: 30px;
+}
+
+.stage.portrait .tool {
+  width: 40px;
+  height: 40px;
+}
+
+.stage.portrait .tools {
+  gap: 6px;
+}
+
+.stage.portrait > .hint,
+.stage.hud-side > .hint {
+  white-space: normal;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 5px 10px;
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 720px) {
+  .hud {
+    inset: 6px 6px auto 6px;
+    gap: 6px;
+  }
+
+  .side-panel {
+    padding: 5px 8px 6px;
+    border-radius: 12px;
+  }
+
+  .side-names {
+    font-size: 13px;
+  }
+
+  .mb {
+    width: 12px;
+    height: 12px;
+  }
+
+  .mb::after {
+    inset: 3.5px;
+  }
+
+  .turn-chip {
+    min-width: 0;
+    padding: 4px 10px 5px;
+  }
+
+  .turn-who {
+    max-width: 120px;
+    font-size: 12px;
+  }
+
+  .turn-chip .clock {
+    font-size: 20px;
+  }
+
+  .callout-big {
+    font-size: 15px;
+  }
+
+  .callout-small {
+    font-size: 13px;
+  }
+
+  .stage > .hint {
+    font-size: 13px;
+    white-space: normal;
+    border-radius: 14px;
+  }
+
+  .chat-dock {
+    width: min(250px, 66vw);
+  }
+}
+
+/* A short landscape phone: a slimmer top bar. */
+@media (max-height: 480px) {
+  .game-topbar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .stage > .hint {
+    font-size: 12px;
+    padding: 4px 12px;
+  }
+}

@@ -4,7 +4,7 @@ A multiplayer, browser-based mini golf game for up to 8 players. Everyone putts 
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object.
 
-**Status: in development** (not deployed yet).
+**Status: live** at https://warrick.games/tee-off/.
 
 ## Playing
 

@@ -1,0 +1,481 @@
+@import "@warrick/kit/style.css";
+
+/* Keep Away's colours: torchlight gold on stone, with a gold and ember logo. */
+:root {
+  --accent: #ffc94d;
+  --accent-edge: #ffe19a;
+  --accent-ink: #201500;
+  --accent-hi: #ffd670;
+  --accent-hi-edge: #fff0c8;
+  --logo: #ffd978;
+  --logo-shade: #c4701a;
+  --logo-deep: #5a2a06;
+  --code-shade: #8a4d10;
+}
+
+.rules kbd {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------ game */
+
+.screen-game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-topbar {
+  padding: 6px 16px;
+}
+
+.game-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 14px;
+  padding: 12px 16px 16px;
+  align-items: start;
+}
+
+.stage-col {
+  container-type: inline-size;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  background: var(--line);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hud > div {
+  background: var(--panel);
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hud-status {
+  flex: 2.4;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  font-size: 14px;
+  min-height: 46px;
+}
+
+.hud-status .who {
+  font-weight: 600;
+}
+
+.hud-status .dim {
+  color: var(--muted);
+}
+
+.hud-stat {
+  flex: 1;
+}
+
+.hud-clock {
+  flex: 1.2;
+}
+
+.hud-clock b.low {
+  color: var(--danger);
+}
+
+.hud-catch {
+  flex: 1.9;
+}
+
+.meter {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #0b0d17;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.hud-catch.ready .meter i {
+  background: var(--ok);
+}
+
+.hud-catch.armed .meter i,
+.hud-catch.holding .meter i {
+  background: #ffffff;
+}
+
+.hud-catch.cooling .label,
+.hud-catch.off .label {
+  color: var(--muted);
+}
+
+.hud-catch.cooling .meter i {
+  background: var(--line-2);
+}
+
+.hud b {
+  font-family: var(--pixel);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  display: flex;
+  justify-content: center;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #070810;
+}
+
+.stage canvas {
+  display: block;
+  touch-action: none;
+}
+
+.banner {
+  position: absolute;
+  left: 50%;
+  /* The middle of the arena is the one place no keep's name is written. */
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 18px 26px;
+  background: rgb(8 10 20 / 0.86);
+  border: 2px solid var(--accent-2);
+  border-radius: 6px;
+  text-align: center;
+  line-height: 1.5;
+  pointer-events: none;
+  animation: pop 0.25s ease-out;
+  max-width: 90%;
+}
+
+.banner .big {
+  font-family: var(--pixel);
+  font-size: clamp(13px, 2.2vw, 20px);
+  color: var(--accent-2);
+  display: block;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.banner .sub {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.banner.count .big {
+  font-size: clamp(28px, 6vw, 54px);
+  margin: 0;
+}
+
+.banner.flash {
+  top: 14%;
+  padding: 10px 18px;
+  border-color: rgb(255 210 63 / 0.6);
+}
+
+.banner.flash .big {
+  margin: 0;
+}
+
+@keyframes pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.touch {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 4px 2px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.slide {
+  flex: 1;
+  min-width: 0;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 38px;
+  background: #131729;
+  border: 2px solid var(--line-2);
+  touch-action: none;
+}
+
+.slide.active {
+  border-color: var(--accent);
+}
+
+.slide-end {
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.slide-track {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  margin: 0 22px;
+  border-radius: 3px;
+  background: var(--line);
+  pointer-events: none;
+}
+
+.slide-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: #2e365c;
+  border: 2px solid var(--muted);
+}
+
+.slide.active .slide-knob {
+  background: #3a4370;
+  border-color: var(--accent);
+}
+
+.touch-catch {
+  width: 92px;
+  height: 76px;
+  flex: none;
+  border-radius: 14px;
+  border: 3px solid var(--accent-edge);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--pixel);
+  font-size: 11px;
+  touch-action: none;
+}
+
+.touch-catch.down {
+  background: #ffffff;
+  transform: scale(0.96);
+}
+
+.touch-catch.out {
+  opacity: 0.45;
+}
+
+.keys-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  margin: 0 1px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--text);
+}
+
+.side-col {
+  display: grid;
+  gap: 14px;
+}
+
+.game-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.game-players li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 2px solid transparent;
+}
+
+.game-players li.me {
+  border-color: var(--line-2);
+}
+
+.game-players .pts {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--accent-2);
+}
+
+.game-players .pts small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.game-players .bricks {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 3px;
+}
+
+.game-players .bricks i {
+  width: 12px;
+  height: 7px;
+  border-radius: 1px;
+  background: #0b0d17;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.game-players li.dead {
+  opacity: 0.45;
+}
+
+.game-players li.offline .pname {
+  text-decoration: line-through;
+  text-decoration-color: var(--muted);
+}
+
+.side-col .log {
+  height: 220px;
+}
+
+/* ------------------------------------------------------------ game over */
+
+.gameover-modal {
+  width: min(620px, 100%);
+  text-align: center;
+}
+
+.gameover-modal .modal-foot {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gameover-title {
+  font-size: 22px !important;
+  color: var(--accent-2);
+  text-shadow: 3px 3px 0 var(--code-shade);
+  margin-bottom: 10px !important;
+}
+
+.standings tr:first-child td {
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+@container (max-width: 620px) {
+  .hud {
+    flex-wrap: wrap;
+  }
+
+  .hud-status {
+    flex-basis: 100% !important;
+    min-height: 0;
+  }
+
+  .hud-stat {
+    flex-basis: 20%;
+  }
+
+  .hud-catch {
+    flex-basis: 34%;
+  }
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 980px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side-col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .side-col {
+    grid-template-columns: 1fr;
+  }
+
+  .keys-hint {
+    display: none;
+  }
+
+  .game-layout {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 10px;
+  }
+
+  .brand .muted {
+    margin-left: 4px;
+  }
+
+  .topbar-right {
+    gap: 2px;
+  }
+
+  .topbar-right .btn-ghost:not(.btn-icon) {
+    padding: 8px 8px;
+  }
+}

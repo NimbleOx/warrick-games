@@ -1,0 +1,1051 @@
+@import "@warrick/kit/style.css";
+
+/* Hot Streak's colours: a charcoal table, ember orange heating to white, ivory dice. */
+:root {
+  --bg: #14100e;
+  --panel: #1d1714;
+  --panel-2: #261d18;
+  --line: #3a2c24;
+  --line-2: #574131;
+  --text: #f6ece1;
+  --muted: #a8968a;
+  --field: #110d0b;
+  --btn-hover: #2f241e;
+  --placeholder: #6e5d52;
+  --card: rgb(20 16 14 / 0.84);
+  --tag: #33271f;
+  --tag-host: #4d3108;
+  --tag-you: #1e3524;
+  --scrim: rgb(8 5 4 / 0.74);
+  --accent: #ff6a1f;
+  --accent-2: #ffc24a;
+  --accent-edge: #ffb07a;
+  --accent-ink: #2a0c00;
+  --accent-hi: #ff8640;
+  --accent-hi-edge: #ffd9b8;
+  --logo: #ffd58a;
+  --logo-shade: #e0461a;
+  --logo-deep: #5a1405;
+  --logo-glow: rgb(255 106 31 / 0.35);
+  --code-shade: #a8340f;
+  --die-face: #f7efdf;
+  --die-shade: #e6d8bf;
+  --die-edge: #8a6f55;
+  --pip: #1d1512;
+  --pick: #ff7a1a;
+  --ash: #5d5550;
+  --bust: #ff3b30;
+  /* Heat, coolest to white hot. */
+  --h1: #e8a33c;
+  --h2: #ff8a1f;
+  --h3: #ff5a1f;
+  --h4: #ff3d2e;
+  --h5: #fff3d6;
+}
+
+/* ------------------------------------------------------------ dice */
+
+.die {
+  width: var(--d, 28px);
+  height: var(--d, 28px);
+  flex: none;
+  display: block;
+}
+
+.die .body {
+  fill: var(--die-face);
+  stroke: var(--die-edge);
+  stroke-width: 3;
+}
+
+.die .shine {
+  fill: #fff;
+  opacity: 0.35;
+}
+
+.die .pip {
+  fill: var(--pip);
+}
+
+/* A die still in hand, waiting to be thrown. */
+.die.f0 .body {
+  fill: var(--die-shade);
+}
+
+.flame {
+  width: 1em;
+  height: 1.3em;
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+
+.flame .outer {
+  fill: var(--h3);
+}
+
+.flame .inner {
+  fill: var(--accent-2);
+}
+
+/* ------------------------------------------------------------ layout */
+
+.screen-game {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 0%, #2a1a12 0%, transparent 60%), var(--bg);
+}
+
+.game-topbar {
+  padding: 6px 16px;
+}
+
+.hs-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas:
+    "table board"
+    "table chat";
+  grid-template-rows: auto 1fr;
+  gap: 14px;
+  padding: 12px 16px 16px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.table-area {
+  grid-area: table;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.board-area {
+  grid-area: board;
+  min-width: 0;
+}
+
+.chat-area {
+  grid-area: chat;
+  min-width: 0;
+}
+
+.chat-area .log {
+  height: 200px;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  min-height: 36px;
+}
+
+.status-bar b {
+  color: var(--accent-2);
+}
+
+.btn-scoring {
+  min-height: 40px;
+}
+
+.clock {
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--accent-2);
+}
+
+.clock.low {
+  color: var(--bust);
+  animation: blink 0.5s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ------------------------------------------------------------ final round */
+
+.final-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 2px solid var(--h3);
+  background: linear-gradient(90deg, rgb(255 90 31 / 0.25), rgb(255 194 74 / 0.1));
+  font-size: 14px;
+}
+
+.final-banner .flame {
+  font-size: 18px;
+}
+
+.final-banner b {
+  color: var(--accent-2);
+}
+
+.final-left {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.final-left .chip {
+  margin-right: 4px;
+}
+
+/* ------------------------------------------------------------ the table */
+
+.felt {
+  --d: 64px;
+  position: relative;
+  border-radius: 14px;
+  border: 2px solid #3d2a1f;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(255 90 31 / 0.18), transparent 60%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.012) 0 6px, transparent 6px 12px), #1a1310;
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.6);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.felt.mine {
+  border-color: var(--accent);
+}
+
+.felt.bust {
+  border-color: var(--bust);
+}
+
+.tell {
+  /* One flowing line: as a flex row, each bold run and the full stop after it would be its own item. */
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tell .chip {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.tell .btn {
+  margin-left: 8px;
+}
+
+.tell b {
+  color: var(--accent-2);
+}
+
+.roll {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: calc(var(--d) + 16px);
+}
+
+.slot {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 14px;
+  color: inherit;
+  transition:
+    transform 0.12s,
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+.die-btn {
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.die-btn:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+.die-btn:hover .die .body {
+  stroke: var(--accent);
+}
+
+.slot.dim {
+  opacity: 0.32;
+  filter: grayscale(0.6);
+}
+
+.slot.live .die .body {
+  stroke: #c79c62;
+}
+
+/* Lit up: picked, by me or (live) by whoever's turn it is. */
+.slot.picked {
+  transform: translateY(-6px);
+  filter: drop-shadow(0 0 8px var(--pick)) drop-shadow(0 0 2px var(--accent-2));
+}
+
+.slot.picked .die .body {
+  fill: #fff4dc;
+  stroke: var(--pick);
+  stroke-width: 6;
+}
+
+.slot.ash {
+  filter: grayscale(1) brightness(0.65);
+}
+
+.slot.ash .die .body {
+  stroke: var(--bust);
+}
+
+.slot.left {
+  opacity: 0.35;
+}
+
+.die.in-hand {
+  animation: jiggle 1.2s ease-in-out infinite;
+}
+
+.die.in-hand:nth-child(2n) {
+  animation-delay: -0.6s;
+}
+
+@keyframes jiggle {
+  50% {
+    transform: translateY(-2px) rotate(3deg);
+  }
+}
+
+.die.tumbling {
+  animation: tumble 0.18s linear infinite;
+}
+
+.slot:nth-child(2n) .die.tumbling {
+  animation-direction: reverse;
+}
+
+@keyframes tumble {
+  0% {
+    transform: rotate(0) translateY(0);
+  }
+  50% {
+    transform: rotate(180deg) translateY(-8px) scale(0.9);
+  }
+  100% {
+    transform: rotate(360deg) translateY(0);
+  }
+}
+
+.slot.landed {
+  animation: land 0.35s ease-out;
+}
+
+@keyframes land {
+  0% {
+    transform: scale(1.15);
+  }
+  60% {
+    transform: scale(0.95);
+  }
+}
+
+/* BUST and banked stamps, over the dice. */
+.stamp {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font-family: var(--pixel);
+  font-size: 40px;
+  line-height: 1;
+  padding: 12px 18px;
+  border: 4px solid currentColor;
+  border-radius: 8px;
+  background: rgb(20 16 14 / 0.85);
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stamp small {
+  display: block;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.stamp-bust {
+  color: var(--bust);
+  text-shadow: 3px 3px 0 #4d0a06;
+  animation: slam 0.3s ease-out;
+}
+
+.stamp-bank {
+  color: var(--accent-2);
+  text-shadow: 3px 3px 0 var(--code-shade);
+  animation: fly 1.6s ease-in forwards;
+}
+
+@keyframes slam {
+  0% {
+    transform: translate(-50%, -50%) rotate(-8deg) scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* The bank heads for the scores (up and right on a desktop, up on a phone). */
+@keyframes fly {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--fly-x, 40%), -260%) scale(0.4);
+    opacity: 0;
+  }
+}
+
+.flourish {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  font-family: var(--pixel);
+  font-size: 22px;
+  white-space: nowrap;
+  color: var(--h5);
+  text-shadow:
+    0 0 8px var(--h3),
+    0 0 18px var(--h4),
+    3px 3px 0 var(--logo-deep);
+  pointer-events: none;
+  z-index: 3;
+  animation: flare 1.9s ease-out forwards;
+}
+
+@keyframes flare {
+  0% {
+    transform: translateX(-50%) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    transform: translateX(-50%) scale(1.2);
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(-20px);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ points at risk */
+
+.risk-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.risk {
+  --heat: var(--muted);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--line-2);
+  background: rgb(0 0 0 / 0.3);
+  color: var(--heat);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.risk-num {
+  font-family: var(--pixel);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.risk-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.risk-label .plus {
+  color: var(--accent-2);
+}
+
+.risk-flame {
+  font-size: 22px;
+  display: inline-flex;
+}
+
+.risk[data-heat="0"] .risk-flame {
+  visibility: hidden;
+}
+
+.risk[data-heat="1"] {
+  --heat: var(--h1);
+  border-color: #6b4a22;
+}
+
+.risk[data-heat="2"] {
+  --heat: var(--h2);
+  border-color: var(--h2);
+  box-shadow: 0 0 10px rgb(255 138 31 / 0.3);
+}
+
+.risk[data-heat="3"] {
+  --heat: var(--h3);
+  border-color: var(--h3);
+  box-shadow: 0 0 18px rgb(255 90 31 / 0.45);
+}
+
+.risk[data-heat="4"] {
+  --heat: var(--h4);
+  border-color: var(--h4);
+  box-shadow:
+    0 0 24px rgb(255 61 46 / 0.55),
+    inset 0 0 12px rgb(255 90 31 / 0.3);
+}
+
+.risk[data-heat="5"] {
+  --heat: var(--h5);
+  border-color: var(--h5);
+  box-shadow:
+    0 0 30px rgb(255 200 120 / 0.7),
+    0 0 60px rgb(255 61 46 / 0.5),
+    inset 0 0 16px rgb(255 200 120 / 0.35);
+  text-shadow: 0 0 10px var(--h3);
+}
+
+.risk[data-heat="1"] .flame {
+  transform: scale(0.7);
+}
+
+.risk[data-heat="3"] .flame,
+.risk[data-heat="4"] .flame,
+.risk[data-heat="5"] .flame {
+  animation: flicker 0.4s ease-in-out infinite alternate;
+}
+
+.risk[data-heat="4"] .flame {
+  transform: scale(1.2);
+}
+
+.risk[data-heat="5"] .flame .outer {
+  fill: var(--h4);
+}
+
+.risk[data-heat="5"] .flame .inner {
+  fill: var(--h5);
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1.1) rotate(-4deg);
+  }
+  to {
+    transform: scale(1.3) rotate(4deg) translateY(-1px);
+  }
+}
+
+.risk.lost {
+  --heat: var(--ash);
+  text-decoration: line-through;
+  border-color: var(--bust);
+}
+
+.risk.banked {
+  --heat: var(--accent-2);
+}
+
+/* What's set aside this turn. */
+.tray {
+  --d: 22px;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kept {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(255 106 31 / 0.1);
+  border: 1px solid rgb(255 106 31 / 0.35);
+  font-size: 13px;
+}
+
+.kept b {
+  color: var(--accent-2);
+}
+
+.kept-dice {
+  display: flex;
+  gap: 2px;
+}
+
+.kept.carried {
+  border-style: dashed;
+}
+
+.tray.ash .kept {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------ controls */
+
+.controls {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.controls.active {
+  border-color: var(--accent);
+}
+
+.worth {
+  min-height: 1.5em;
+  font-size: 14px;
+  text-align: center;
+}
+
+.best-btn {
+  margin-left: 6px;
+  font-size: 13px;
+  min-height: 32px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.actions .btn {
+  min-height: 52px;
+  font-size: 13px;
+}
+
+.btn-bank:not(:disabled) {
+  background: #3a2a0c;
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+.btn-bank:hover:not(:disabled) {
+  background: #4d3810;
+}
+
+.why {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.keys-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.waiting {
+  padding: 12px;
+  text-align: center;
+  color: var(--muted);
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------ scores */
+
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seat {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: var(--panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seat.turn {
+  border-color: var(--pc, var(--accent));
+  box-shadow: 0 0 12px rgb(255 106 31 / 0.25);
+}
+
+.seat.me .pname {
+  color: var(--accent-2);
+}
+
+.seat.out {
+  opacity: 0.45;
+}
+
+.seat.away .pname {
+  color: var(--muted);
+}
+
+.seat-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.seat-top .pname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.seat-top .tag {
+  flex: none;
+}
+
+.seat .score {
+  font-family: var(--pixel);
+  font-size: 12px;
+  flex: none;
+}
+
+.seat.gain .score {
+  animation: pop 0.6s ease-out;
+  color: var(--accent-2);
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+.seat.busted {
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.seat-clock {
+  font-size: 12px;
+  color: var(--accent-2);
+  flex: none;
+}
+
+.bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.4);
+  overflow: hidden;
+}
+
+.bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+.bar-fill {
+  background: var(--pc, var(--accent));
+}
+
+.bar-risk {
+  background: repeating-linear-gradient(90deg, var(--h3) 0 4px, var(--accent-2) 4px 8px);
+  opacity: 0.7;
+}
+
+.seat-note {
+  font-size: 12px;
+  min-height: 1.3em;
+}
+
+.seat-note .last {
+  color: var(--ok);
+}
+
+.seat-note .last.bust {
+  color: var(--bust);
+}
+
+.seat-note .last.gain {
+  color: var(--accent-2);
+}
+
+.seat-note .live {
+  color: var(--h2);
+  font-weight: 600;
+}
+
+.seat-note .live[data-heat="4"],
+.seat-note .live[data-heat="5"] {
+  color: var(--h5);
+  text-shadow: 0 0 6px var(--h3);
+}
+
+.tag-away {
+  background: #4a1d14;
+}
+
+.tag-final {
+  background: #5a1d08;
+  color: var(--accent-2);
+}
+
+.tag-last {
+  background: #3d2a0a;
+}
+
+.watchers {
+  margin: 8px 0 0;
+}
+
+/* ------------------------------------------------------------ modals */
+
+.scoring-modal {
+  width: min(560px, 100%);
+}
+
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 14px;
+  font-size: 14px;
+}
+
+.score-table td {
+  padding: 6px 6px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.score-table td:last-child {
+  text-align: right;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+
+.eg {
+  --d: 20px;
+  display: flex;
+  gap: 2px;
+}
+
+.scoring-modal .rules {
+  color: var(--text);
+  gap: 8px;
+}
+
+.standings-wrap {
+  overflow-x: auto;
+}
+
+/* ------------------------------------------------------------ phones */
+
+@media (max-width: 860px) {
+  .hs-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "board"
+      "table"
+      "chat";
+    grid-template-rows: none;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .keys-hint {
+    display: none;
+  }
+
+  .stamp-bank {
+    --fly-x: -50%;
+  }
+
+  /* The scores go compact on top: two seats a row. */
+  .board-area {
+    padding: 8px;
+  }
+
+  .board-area .panel-head {
+    display: none;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .seat {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+
+  .seat-top {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  /* Tags beyond "you" would crowd a half-width seat; the note line says the rest. */
+  .seat-top .tag:not(.tag-you, .tag-last) {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-topbar .brand {
+    font-size: 10px;
+  }
+
+  .felt {
+    --d: min(50px, 12.6vw);
+    padding: 10px 8px 12px;
+    gap: 10px;
+  }
+
+  .roll {
+    gap: 6px;
+  }
+
+  .stamp {
+    font-size: 30px;
+  }
+
+  .flourish {
+    font-size: 16px;
+  }
+
+  .risk-num {
+    font-size: 22px;
+  }
+
+  .risk-row {
+    gap: 8px;
+  }
+
+  .actions .btn {
+    font-size: 11px;
+    padding: 8px 6px;
+  }
+
+  .standings {
+    font-size: 12px;
+  }
+
+  .standings th,
+  .standings td {
+    padding: 6px 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die.in-hand,
+  .die.tumbling,
+  .slot.landed,
+  .stamp-bust,
+  .seat.gain .score,
+  .seat.busted,
+  .flame,
+  .clock.low {
+    animation: none !important;
+  }
+
+  .stamp-bank {
+    animation: none;
+  }
+
+  .flourish {
+    animation: none;
+    transform: translateX(-50%);
+  }
+
+  .slot {
+    transition: none;
+  }
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Short Suit</title>
+    <meta name="description" content="A four-player trick-taking card game after Hearts, for friends or against CPUs. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Short Suit" />
+    <meta property="og:description" content="A four-player trick-taking card game after Hearts, for friends or against CPUs. No accounts — create a game and share the code." />
+    <meta property="og:url" content="https://warrick.games/short-suit/" />
+    <meta property="og:image" content="https://warrick.games/short-suit/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Short Suit: dodge the hearts and the queen of spades, in a trick-taking game after Hearts." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#111613" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">SHORT SUIT <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="game-layout">
+        <main class="table-col">
+          <div class="status" id="status">
+            <span class="status-hand" id="status-hand"></span>
+            <span class="status-tags" id="status-tags"></span>
+            <span class="spacer"></span>
+            <button class="btn btn-small" id="btn-last" aria-pressed="false">Last trick</button>
+            <button class="btn btn-small" id="btn-scores">Scores</button>
+          </div>
+
+          <div class="table" id="table">
+            <div class="seat-slot pos-top" id="seat-top"></div>
+            <div class="seat-slot pos-left" id="seat-left"></div>
+            <div class="trick-wrap">
+              <div class="trick" id="trick" aria-label="Cards on the table"></div>
+              <div class="collect" id="collect" aria-hidden="true"></div>
+              <div class="trick-note" id="trick-note" aria-live="polite"></div>
+            </div>
+            <div class="seat-slot pos-right" id="seat-right"></div>
+            <div class="seat-slot pos-bottom" id="seat-bottom"></div>
+          </div>
+
+          <div class="prompt-row">
+            <p class="prompt" id="prompt" aria-live="polite"></p>
+            <span class="clock" id="clock"></span>
+          </div>
+          <!-- Reserved rows: what appears here never moves the hand. -->
+          <div class="note-row">
+            <span class="aside-cards" id="aside-cards"></span>
+            <span class="clock-note" id="clock-note"></span>
+          </div>
+
+          <div class="handbox" id="handbox">
+            <div class="hand" id="hand" role="group" aria-label="Your hand"></div>
+            <p class="why" id="why" role="status"></p>
+            <div class="actions">
+              <button class="btn btn-primary btn-act" id="act-btn" hidden></button>
+              <p class="keys-hint" id="keys-hint"></p>
+            </div>
+          </div>
+          <div class="waiting" id="waiting" hidden></div>
+        </main>
+
+        <aside class="side-col">
+          <div class="panel score-panel">
+            <div class="panel-head"><h2>Scores</h2><span class="muted small" id="score-target"></span></div>
+            <ol class="scoreboard" id="scoreboard"></ol>
+            <div class="sheet-wrap" id="side-sheet"></div>
+          </div>
+          <div class="panel chat-panel">
+            <div class="panel-head"><h2>Table talk</h2></div>
+            <ol class="log" data-log></ol>
+            <form class="chat-form" data-chat>
+              <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Say something…" aria-label="Chat message" />
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <!-- The score sheet, from the Scores button -->
+      <div class="modal-back" id="scores-modal" hidden>
+        <div class="modal sheet-modal" role="dialog" aria-labelledby="scores-title">
+          <div class="modal-head">
+            <h2 id="scores-title">Score sheet</h2>
+            <button class="btn btn-ghost btn-small" id="scores-close">Close</button>
+          </div>
+          <ol class="scoreboard" id="modal-board"></ol>
+          <div class="sheet-wrap" id="modal-sheet"></div>
+        </div>
+      </div>
+
+      <!-- After each hand -->
+      <div class="modal-back" id="handend" hidden>
+        <div class="modal handend-modal" role="dialog" aria-labelledby="handend-title">
+          <h2 id="handend-title" class="results-title">Hand over</h2>
+          <p class="moon-line" id="handend-moon" hidden></p>
+          <table class="standings handend-table">
+            <thead>
+              <tr><th>Player</th><th>Taken</th><th>Scored</th><th>Total</th><th class="bar-head">To <span id="handend-target"></span></th></tr>
+            </thead>
+            <tbody id="handend-rows"></tbody>
+          </table>
+          <p class="hint" id="handend-wait"></p>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="handend-close">See the table</button>
+            <span class="spacer"></span>
+            <span class="countdown" id="handend-count"></span>
+            <button class="btn btn-primary" id="ready-btn">Ready</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final standings -->
+      <div class="modal-back" id="gameover" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="results-title">Game over</h2>
+          <p class="winner-line" id="gameover-winner"></p>
+          <table class="standings">
+            <thead>
+              <tr><th></th><th>Player</th><th>Score</th><th>Moons</th></tr>
+            </thead>
+            <tbody id="gameover-rows"></tbody>
+          </table>
+          <div class="sheet-wrap" id="gameover-sheet"></div>
+          <p class="hint" id="gameover-note"></p>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="gameover-close">See the table</button>
+            <span class="spacer"></span>
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button id="gameover-lobby" class="btn" data-action="lobby">Back to lobby</button>
+            <button id="gameover-again" class="btn btn-primary" data-action="start">Play again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hot Streak</title>
+    <meta name="description" content="A push-your-luck dice game after Farkle, for 2 to 8 friends. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Hot Streak" />
+    <meta property="og:description" content="A push-your-luck dice game after Farkle, for 2 to 8 friends. No accounts — create a game and share the code." />
+    <meta property="og:url" content="https://warrick.games/hot-streak/" />
+    <meta property="og:image" content="https://warrick.games/hot-streak/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hot Streak: roll six dice, keep the ones that score, and bank before you bust." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#14100e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">HOT STREAK <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="hs-layout">
+        <main class="table-area">
+          <div class="status-bar">
+            <span id="status-target" class="status-target"></span>
+            <span class="spacer"></span>
+            <span class="clock" id="clock" aria-label="Time left this turn"></span>
+            <button class="btn btn-small btn-scoring" id="scoring-btn" aria-haspopup="dialog">Scoring</button>
+          </div>
+
+          <div class="final-banner" id="final-banner" hidden></div>
+
+          <section class="felt" id="felt" aria-label="The table">
+            <p class="tell" id="tell" aria-live="polite"></p>
+            <div class="roll" id="roll"></div>
+            <div class="stamp" id="stamp" hidden></div>
+            <div class="flourish" id="flourish" hidden>HOT STREAK!</div>
+            <div class="risk-row">
+              <div class="risk" id="risk" data-heat="0">
+                <span class="risk-flame" id="risk-flame"></span>
+                <span class="risk-num" id="risk-num">0</span>
+                <span class="risk-label" id="risk-label">at risk</span>
+              </div>
+              <div class="tray" id="tray" aria-label="Set aside this turn"></div>
+            </div>
+          </section>
+
+          <section class="controls" id="controls">
+            <div class="worth" id="worth" aria-live="polite"></div>
+            <div class="actions">
+              <button class="btn btn-bank" id="bank-btn">Bank</button>
+              <button class="btn btn-primary btn-roll" id="roll-btn">Roll</button>
+            </div>
+            <p class="why" id="why"></p>
+            <p class="keys-hint"><kbd>1</kbd>–<kbd>6</kbd> pick a die · <kbd>Space</kbd> roll · <kbd>B</kbd> bank · <kbd>?</kbd> scoring</p>
+          </section>
+          <div class="waiting" id="waiting" hidden></div>
+        </main>
+
+        <aside class="board-area panel">
+          <div class="panel-head"><h2>Scores</h2><span class="muted small" id="board-target"></span></div>
+          <ol class="board" id="board" aria-label="Scores"></ol>
+          <p class="watchers muted small" id="watchers" hidden></p>
+        </aside>
+
+        <aside class="chat-area panel">
+          <div class="panel-head"><h2>Table talk</h2></div>
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Talk some heat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- The scoring table -->
+      <div class="modal-back" id="scoring" hidden>
+        <div class="modal scoring-modal" role="dialog" aria-labelledby="scoring-title">
+          <div class="modal-head">
+            <h2 id="scoring-title">Scoring</h2>
+            <button class="btn btn-ghost btn-small" id="scoring-close" aria-label="Close">Close</button>
+          </div>
+          <div id="scoring-body"></div>
+        </div>
+      </div>
+
+      <!-- Final standings -->
+      <div class="modal-back" id="gameover" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="gameover-title">
+          <h2 id="gameover-title" class="results-title">Game over</h2>
+          <p class="winner-line" id="gameover-winner"></p>
+          <div class="standings-wrap">
+            <table class="standings">
+              <thead>
+                <tr><th></th><th>Player</th><th>Score</th><th>Turns</th><th>Busts</th><th>Best turn</th><th>Hot streaks</th></tr>
+              </thead>
+              <tbody id="gameover-rows"></tbody>
+            </table>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" id="gameover-close">See the table</button>
+            <span class="spacer"></span>
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button id="gameover-lobby" class="btn btn-primary" data-action="lobby">Back to lobby</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

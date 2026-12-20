@@ -260,7 +260,7 @@ function speedHint(stage: Stage, m: TrackMap, p: Span): [number, number] | null 
       const bits = air ? (c.a > 0.12 ? IN_BRAKE : c.a < -0.12 ? IN_GAS : 0) : c.vx < v ? IN_GAS : c.vx > v + 60 ? IN_BRAKE : 0;
       stepCar(c, bits, stage);
       if (c.events.some((e) => e.k === EV_WRECK) || fallen(m, c)) return false;
-      if (!air && c.x > until) return true;
+      if ((!air && c.x > until) || c.finish >= 0) return true;
     }
     return false;
   });
@@ -283,6 +283,16 @@ function hintAhead(m: TrackMap, x: number): Span | null {
     if (p.speeds) return p;
   }
   return null;
+}
+
+/**
+ * Works out every speed hint on a stage now, rather than the first time a CPU comes up to each one
+ * (up to about 20 ms each, in the middle of a frame). The room calls it as a stage with CPUs in it
+ * starts, in the countdown. Kept per stage, so it's done once per isolate.
+ */
+export function prepareStage(stage: Stage): void {
+  const m = mapOf(stage);
+  for (const p of m.spans) if (p.speeds === undefined) p.speeds = speedHint(stage, m, p);
 }
 
 /** The car has fallen into a pit, past saving. */
@@ -417,9 +427,12 @@ export class CpuPilot {
   private bits(plan: Plan, c: Car, t: number, m: TrackMap, err: number): number {
     const air = (c.touch & 3) === 0;
     if (air) {
-      // Lean towards the landing angle: the slope a little ahead, plus the plan's angle.
+      // Lean towards the landing angle, plus the plan's angle: the slope where it'll come down, or
+      // just past there if that's steeper up (coming down into a dip, a nose matched to the far
+      // side of it digs into the near side).
       if (c.airT < 3) return 0;
-      const target = slopeAt(m, c.x + c.vx * 0.25) + plan.air + err;
+      const x = landingX(c, m);
+      const target = Math.max(slopeAt(m, x), slopeAt(m, x + 80)) + plan.air + err;
       const ahead = wrap(c.a + c.w * 0.12 - target);
       if (ahead > 0.07) return IN_BRAKE;
       if (ahead < -0.07) return IN_GAS;
@@ -640,6 +653,21 @@ function best<T extends { score: number }>(xs: T[]): T {
   let b = xs[0];
   for (const x of xs) if (x.score > b.score) b = x;
   return b;
+}
+
+/** Where a car in the air comes down: a ballistic guess, in 1/30 s steps for up to 2 s. */
+function landingX(c: Car, m: TrackMap): number {
+  let x = c.x;
+  let y = c.y;
+  let vy = c.vy;
+  for (let t = 0; t < 2; t += 1 / 30) {
+    x += c.vx / 30;
+    vy -= 1200 / 30;
+    y += vy / 30;
+    const h = heightAt(m, x);
+    if (!Number.isNaN(h) && y < h + 40) break;
+  }
+  return x;
 }
 
 /** Where a plan left the car: how far along, how fast, and whether it's about to land badly. */

@@ -111,14 +111,15 @@ describe("CPU drivers", () => {
     }, 30_000);
   }
 
-  // Holding gas isn't enough: the hazards (crests before short shelves, low roofs, shut gates,
-  // drawbridges and lifts) catch a car that never lifts on all but the gentlest stages.
-  test("flat out, with the car kept level, finishes at most two stages without a wreck", () => {
-    const clean = STAGES.filter((stage) => {
-      const r = driveStage(stage, "flat-out", 0);
-      return r.time >= 0 && r.wrecks === 0;
-    }).map((s) => s.id);
+  // Holding gas isn't enough: the hazards (crests, doubles, low roofs, shut gates, drawbridges and
+  // lifts) catch a car that never lifts on all but the gentlest stages, and catch it more than once
+  // (or for good), so a lucky beat at one mover doesn't get it through.
+  test("flat out, with the car kept level, finishes at most two stages cleanly and is caught twice on the rest", () => {
+    const runs = STAGES.map((stage) => ({ id: stage.id, r: driveStage(stage, "flat-out", 0) }));
+    const clean = runs.filter(({ r }) => r.time >= 0 && r.wrecks === 0).map(({ id }) => id);
     expect(clean.length).toBeLessThanOrEqual(2);
+    const once = runs.filter(({ r }) => r.time >= 0 && r.wrecks === 1).map(({ id }) => id);
+    expect(once).toEqual([]);
   }, 60_000);
 
   test("a CPU can't be trapped: dropped anywhere along a stage, it gets on or is put back", () => {

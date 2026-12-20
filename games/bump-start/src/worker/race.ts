@@ -1,5 +1,5 @@
 import type { CpuLevel } from "@warrick/kit/shared/protocol";
-import { ROOM_BUDGET, ThinkBudget } from "../shared/ai";
+import { ROOM_BUDGET, ThinkBudget, prepareStage } from "../shared/ai";
 import { makePilot, type Pilot } from "../shared/pilot";
 import type { InputEvent, RaceSnapshot } from "../shared/protocol";
 import { Car, carNumbers, startCar } from "../shared/sim";
@@ -48,6 +48,8 @@ export class Race {
   ) {
     // The CPUs share one budget for thinking, so the room's tick stays cheap however many there are.
     const budget = new ThinkBudget(ROOM_BUDGET);
+    // Their speed hints for the stage, now, in the countdown, not mid-frame.
+    if (players.some((p) => p.cpu)) prepareStage(stage);
     this.seats = players.map(
       (p, i) => new Seat(p.id, p.cpu ? makePilot(p.cpu, (seed ^ Math.imul(i + 1, 7919)) >>> 0, budget) : null, stage),
     );

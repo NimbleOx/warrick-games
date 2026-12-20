@@ -133,7 +133,7 @@ describe("a match", () => {
     const s = state(r);
     expect(s.leader!.id).toBe(ann.you);
     expect(s.stageEnd).toBe(s.leader!.tick + FINISH_GRACE);
-    expect(logged(r, "10 seconds left")).toBe(true);
+    expect(logged(r, `${FINISH_GRACE / TICK_HZ} seconds left`)).toBe(true);
     // Bo sits still; the stage ends at the grace's end, not before.
     await a.run(FINISH_GRACE * (1000 / TICK_HZ) - 1500);
     expect(state(r).phase).toBe("racing");

@@ -22,8 +22,13 @@ export const SEND_MS = 100;
 export const COUNTDOWN_MS = 3000;
 /** How long a stage's results show before the next stage's countdown. */
 export const STAGE_RESULTS_MS = 6000;
-/** Once the first car finishes, the others have this long, in ticks (10 s). */
-export const FINISH_GRACE = 10 * TICK_HZ;
+/**
+ * Once the first car finishes, the others have this long, in ticks (12 s). Measured over matches of
+ * one CPU of each level: 10 s left easy unfinished on 4% of stages, 12 s on 2%, and the leader waits
+ * no longer on average (a stage ends once everyone's home). A share of the leader's time did no
+ * better until 60% of it, and is harder to show.
+ */
+export const FINISH_GRACE = 12 * TICK_HZ;
 /**
  * The room steps a player's car only as far as their inputs reach, but never lets it fall more
  * than this far behind the stage clock: past that (they've gone, or their page stalled) it steps

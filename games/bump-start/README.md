@@ -12,7 +12,7 @@ It runs entirely on Cloudflare: a Worker serves the client and the API, and each
 - The host picks how many stages a match is: 3, 5 or 7, and can add CPU drivers (easy, normal or hard) to the empty seats. A match always gets harder as it goes: its stages come one from each part of the pool, gentlest first.
 - **Keyboard:** → / ↑ / D / W for gas, ← / ↓ / A / S to brake (and reverse once stopped). In the air, gas tips the nose up and brake tips it down: land on your wheels.
 - **Wrecks:** landing on your roof, falling into a pit or getting stuck on your side puts you back at the last checkpoint after a moment.
-- **Each stage** ends 10 seconds after the first car is home (or at its time limit). Points by finishing order: 10, 8, 6, 5, 4, 3, 2, 1. Most points after the last stage wins.
+- **Each stage** ends 12 seconds after the first car is home (or at its time limit). Points by finishing order: 10, 8, 6, 5, 4, 3, 2, 1. Most points after the last stage wins.
 - Reloading the page puts you back in your car. If you drop out mid-stage, your car rolls to a stop until you're back. Anyone who joins mid-match watches and drives from the next match.
 
 ## Development
@@ -39,81 +39,81 @@ MEASURE=200 npx vitest run test/ai.test.ts --silent=false   # in games/bump-star
 
 which takes about 45 minutes. `test/room.test.ts` plays a whole match of CPUs to the results, and times seven hard CPUs in one room.
 
-**Speed is a decision.** A driver who holds gas and only keeps the car level in the air (`flatOut` in `test/ai.test.ts`) gets through clean only on Rolling Start; the test lets it have two. Crests before short shelves, doubles, a low roof, shut gates and raised drawbridges catch it:
+**Speed is a decision.** A driver who holds gas and only keeps the car level in the air (`flatOut` in `test/ai.test.ts`) gets through clean only on Rolling Start; the test lets it have two, and checks every other stage catches it at least twice or for good. Crests, doubles, low roofs, shut gates, raised drawbridges and lifts catch it:
 
 | Stage | Flat out | Wrecks |
 | --- | --- | --- |
 | Rolling Start | 21.4 s | 0 |
-| Washboard | — | 7 |
-| Steep Street | — | 13 |
+| Washboard | — | 5 |
+| Steep Street | — | 16 |
 | Gap Year | 33.1 s | 2 |
-| Teeter Town | 23.3 s | 1 |
-| Brake Check | — | 13 |
-| Lift Off | 21.9 s | 1 |
+| Teeter Town | — | 16 |
+| Brake Check | — | 16 |
+| Lift Off | — | 11 |
 | Drawbridge Row | 52.8 s | 9 |
 | Swing Shift | — | 27 |
 | Elevator Pitch | — | 18 |
-| Canyon Hop | 25.6 s | 1 |
+| Canyon Hop | 33.9 s | 2 |
 | Last Orders | — | 20 |
 
 Measured over 200 runs per stage and level, in Node on a laptop. Wrecks count the times a car was put back; "longest leg" is the slowest stretch between checkpoints, which a wreck costs about that plus 2 s.
 
 | Stage | CPU | Finished | Median time | Wrecks / run | Longest leg (median) | ms per game-second |
 | --- | --- | --- | --- | --- | --- | --- |
-| Rolling Start | easy | 100% | 23.9 s | 0.02 | 7.7 s | 4.2 |
-| Rolling Start | normal | 100% | 23.3 s | 0.00 | 7.5 s | 7.0 |
-| Rolling Start | hard | 100% | 21.3 s | 0.00 | 6.9 s | 9.6 |
-| Washboard | easy | 96% | 35.0 s | 0.36 | 8.4 s | 4.7 |
-| Washboard | normal | 100% | 29.3 s | 0.03 | 7.5 s | 8.7 |
-| Washboard | hard | 100% | 26.7 s | 0.00 | 6.3 s | 12.1 |
-| Steep Street | easy | 100% | 28.4 s | 0.10 | 7.5 s | 5.0 |
-| Steep Street | normal | 100% | 25.7 s | 0.00 | 6.5 s | 8.9 |
-| Steep Street | hard | 100% | 24.6 s | 0.00 | 6.3 s | 12.5 |
-| Gap Year | easy | 100% | 21.9 s | 0.21 | 4.5 s | 6.9 |
-| Gap Year | normal | 100% | 22.1 s | 0.05 | 4.4 s | 12.3 |
-| Gap Year | hard | 100% | 20.6 s | 0.00 | 4.1 s | 15.8 |
-| Teeter Town | easy | 100% | 27.9 s | 0.06 | 6.9 s | 10.7 |
-| Teeter Town | normal | 100% | 24.1 s | 0.09 | 5.9 s | 17.3 |
-| Teeter Town | hard | 100% | 23.2 s | 0.23 | 5.0 s | 22.6 |
-| Brake Check | easy | 100% | 23.5 s | 0.24 | 6.9 s | 5.6 |
-| Brake Check | normal | 100% | 21.1 s | 0.00 | 6.2 s | 10.7 |
-| Brake Check | hard | 100% | 20.7 s | 0.07 | 6.3 s | 13.6 |
-| Lift Off | easy | 100% | 25.5 s | 0.10 | 6.4 s | 9.3 |
-| Lift Off | normal | 100% | 24.9 s | 0.00 | 6.8 s | 16.1 |
-| Lift Off | hard | 100% | 22.0 s | 0.00 | 6.7 s | 19.5 |
-| Drawbridge Row | easy | 100% | 24.5 s | 0.14 | 4.4 s | 11.2 |
-| Drawbridge Row | normal | 100% | 24.1 s | 0.04 | 4.4 s | 19.2 |
-| Drawbridge Row | hard | 100% | 19.4 s | 0.00 | 4.2 s | 25.3 |
-| Swing Shift | easy | 100% | 30.9 s | 0.21 | 8.9 s | 9.3 |
-| Swing Shift | normal | 100% | 23.7 s | 0.01 | 5.1 s | 17.2 |
-| Swing Shift | hard | 100% | 23.6 s | 0.00 | 5.8 s | 20.9 |
-| Elevator Pitch | easy | 100% | 23.5 s | 0.00 | 6.2 s | 11.4 |
-| Elevator Pitch | normal | 100% | 23.4 s | 0.12 | 6.0 s | 18.0 |
-| Elevator Pitch | hard | 100% | 23.4 s | 0.09 | 6.3 s | 24.1 |
-| Canyon Hop | easy | 100% | 26.8 s | 0.28 | 7.9 s | 7.1 |
-| Canyon Hop | normal | 100% | 26.3 s | 0.08 | 7.6 s | 12.7 |
-| Canyon Hop | hard | 100% | 22.9 s | 0.00 | 6.7 s | 17.4 |
-| Last Orders | easy | 99% | 25.7 s | 0.04 | 9.6 s | 8.9 |
-| Last Orders | normal | 100% | 25.0 s | 0.02 | 6.5 s | 14.9 |
-| Last Orders | hard | 100% | 24.2 s | 0.05 | 6.5 s | 18.7 |
+| Rolling Start | easy | 100% | 24.0 s | 0.04 | 7.7 s | 4.1 |
+| Rolling Start | normal | 100% | 23.2 s | 0.00 | 7.5 s | 6.9 |
+| Rolling Start | hard | 100% | 21.3 s | 0.00 | 6.8 s | 9.1 |
+| Washboard | easy | 98% | 26.0 s | 0.17 | 7.2 s | 4.8 |
+| Washboard | normal | 100% | 22.1 s | 0.00 | 6.3 s | 8.6 |
+| Washboard | hard | 100% | 21.2 s | 0.00 | 6.0 s | 12.1 |
+| Steep Street | easy | 100% | 30.5 s | 0.10 | 7.4 s | 5.9 |
+| Steep Street | normal | 100% | 27.5 s | 0.03 | 7.0 s | 10.3 |
+| Steep Street | hard | 100% | 26.1 s | 0.00 | 6.7 s | 14.2 |
+| Gap Year | easy | 100% | 21.8 s | 0.14 | 4.5 s | 7.0 |
+| Gap Year | normal | 100% | 22.1 s | 0.00 | 4.4 s | 12.4 |
+| Gap Year | hard | 100% | 20.5 s | 0.00 | 4.1 s | 15.9 |
+| Teeter Town | easy | 100% | 29.6 s | 0.04 | 6.9 s | 10.6 |
+| Teeter Town | normal | 100% | 26.1 s | 0.09 | 5.9 s | 17.3 |
+| Teeter Town | hard | 100% | 21.6 s | 0.00 | 5.0 s | 23.2 |
+| Brake Check | easy | 100% | 21.6 s | 0.04 | 6.5 s | 6.2 |
+| Brake Check | normal | 100% | 18.8 s | 0.04 | 5.7 s | 10.5 |
+| Brake Check | hard | 100% | 18.3 s | 0.00 | 5.5 s | 14.4 |
+| Lift Off | easy | 100% | 27.5 s | 0.03 | 6.9 s | 9.3 |
+| Lift Off | normal | 100% | 27.0 s | 0.01 | 7.0 s | 16.1 |
+| Lift Off | hard | 100% | 23.9 s | 0.00 | 6.7 s | 19.9 |
+| Drawbridge Row | easy | 100% | 24.5 s | 0.07 | 4.4 s | 11.2 |
+| Drawbridge Row | normal | 100% | 24.2 s | 0.01 | 4.4 s | 19.2 |
+| Drawbridge Row | hard | 100% | 19.3 s | 0.00 | 4.0 s | 24.9 |
+| Swing Shift | easy | 100% | 30.9 s | 0.21 | 9.4 s | 9.3 |
+| Swing Shift | normal | 100% | 23.7 s | 0.01 | 5.0 s | 17.1 |
+| Swing Shift | hard | 100% | 23.5 s | 0.00 | 5.7 s | 20.9 |
+| Elevator Pitch | easy | 100% | 23.5 s | 0.01 | 6.1 s | 11.3 |
+| Elevator Pitch | normal | 100% | 23.4 s | 0.07 | 6.1 s | 18.3 |
+| Elevator Pitch | hard | 100% | 23.4 s | 0.00 | 6.3 s | 24.3 |
+| Canyon Hop | easy | 100% | 26.7 s | 0.16 | 5.7 s | 6.9 |
+| Canyon Hop | normal | 100% | 25.9 s | 0.04 | 5.6 s | 12.1 |
+| Canyon Hop | hard | 100% | 24.3 s | 0.00 | 5.2 s | 16.5 |
+| Last Orders | easy | 100% | 25.7 s | 0.06 | 9.7 s | 8.6 |
+| Last Orders | normal | 100% | 25.1 s | 0.03 | 6.7 s | 14.8 |
+| Last Orders | hard | 100% | 24.5 s | 0.00 | 6.4 s | 18.9 |
 
-ms of CPU per game-second: easy 7.8, normal 13.6, hard 17.6 (all 12.7). Over 400 matches of each length, one CPU of each level each time, with the finish grace and the cap as in a real stage (ties count as wins for each):
+ms of CPU per game-second: easy 8.0, normal 13.8, hard 17.9 (all 12.9). Over 400 matches of each length, one CPU of each level each time, with the finish grace and the cap as in a real stage (ties count as wins for each):
 
 | Stages | CPU | Points / match | Match wins | Stage wins | Stages not finished |
 | --- | --- | --- | --- | --- | --- |
-| 3 | easy | 17.2 | 1% | 1% | 9% |
-| 3 | normal | 23.8 | 8% | 13% | 2% |
-| 3 | hard | 29.1 | 97% | 87% | 0% |
-| 5 | easy | 28.7 | 0% | 2% | 10% |
-| 5 | normal | 39.5 | 4% | 12% | 2% |
-| 5 | hard | 48.4 | 99% | 87% | 0% |
-| 7 | easy | 40.8 | 0% | 1% | 8% |
-| 7 | normal | 56.0 | 1% | 14% | 1% |
-| 7 | hard | 67.6 | 100% | 86% | 0% |
+| 3 | easy | 18.3 | 0% | 1% | 3% |
+| 3 | normal | 23.4 | 3% | 7% | 2% |
+| 3 | hard | 29.4 | 100% | 92% | 0% |
+| 5 | easy | 30.6 | 0% | 1% | 3% |
+| 5 | normal | 39.0 | 1% | 8% | 1% |
+| 5 | hard | 49.1 | 100% | 92% | 0% |
+| 7 | easy | 42.9 | 0% | 1% | 2% |
+| 7 | normal | 54.8 | 0% | 6% | 1% |
+| 7 | hard | 69.0 | 100% | 94% | 0% |
 
-Easy's unfinished stages are mostly the 10-second grace running out on it. Dropping a car at rest every 300 units along every stage: 0 of 502 spots trap it (each one gets past the next checkpoint, or wrecks and is put back, within 25 s).
+Easy's unfinished stages are mostly the 12-second grace running out on it. Dropping a car at rest every 300 units along every stage: 0 of 482 spots trap it (each one gets past the next checkpoint, or wrecks and is put back, within 25 s).
 
-**Room cost.** Seven hard CPUs share a think budget of 1,200 sim ticks a frame. In `test/room.test.ts` (Gap Year) they take 59 ms of CPU per second of stage, a median 0.18 ms a frame, 12 ms at the 99th percentile and 16 ms at worst, of the 50 ms between frames. Over every stage, 57–154 ms per second, with the worst frame about 27 ms.
+**Room cost.** Seven hard CPUs share a think budget of 1,200 sim ticks a frame, and work out their speed hints for a stage during its countdown (`prepareStage`, up to about 100 ms, once per stage per isolate). In `test/room.test.ts` (the first stage of a match, from the gentle end) they take 64–67 ms of CPU per second of stage, a median 0.2–2.8 ms a frame, 12–18 ms at the 99th percentile and 18–21 ms at worst, of the 50 ms between frames. The dearest frames are where all seven come up to a low roof together.
 
 ## Deploying
 

@@ -7,7 +7,7 @@
 
 import { $, esc, personalBest, setHtml, setText, store } from "@warrick/kit/client/dom";
 import { Shell, type Screen } from "@warrick/kit/client/shell";
-import { PLAYER_COLORS, SEND_MS, TICK_HZ } from "../shared/constants";
+import { FINISH_GRACE, PLAYER_COLORS, SEND_MS, TICK_HZ } from "../shared/constants";
 import {
   F_AWAY,
   F_FINISHED,
@@ -44,7 +44,7 @@ import { Attract } from "./attract";
 import { BRAKE_KEYS, Controls, GAS_KEYS } from "./controls";
 import { ClientRace, lerpView } from "./race";
 import { Engine, sfx } from "./sfx";
-import { View, type DrawCar } from "./view";
+import type { DrawCar, View } from "./view";
 
 // ------------------------------------------------------------------ app state
 
@@ -88,7 +88,7 @@ const shell: Shell<GameState, ClientMsg, ServerMsg> = new Shell({
   rules: [
     "Everyone drives the same stages at once, each on their own screen; rivals show as ghosts.",
     "Gas and brake (→ and ←, or the pedals on a phone). In the air, gas tips the nose up and brake tips it down. Land on your roof and you're put back at the last checkpoint.",
-    "Once someone finishes a stage, everyone else has 10 seconds.",
+    `Once someone finishes a stage, everyone else has ${FINISH_GRACE / TICK_HZ} seconds.`,
     "Points for each stage by finishing order: 10, 8, 6, 5, 4, 3, 2, 1. Most points wins.",
   ],
   soloRules: [
@@ -109,8 +109,18 @@ const shell: Shell<GameState, ClientMsg, ServerMsg> = new Shell({
   isLive: (s) => isLive(s),
 });
 
-const view = new View();
-const attract = new Attract(view);
+// The 3D view (three.js, most of the game's script) loads after the page's own script, so the
+// home screen and its buttons don't wait for it. Until it's here nothing is drawn: every use of
+// `view` is behind `ready`.
+let view!: View;
+let attract!: Attract;
+let ready = false;
+void import("./view").then((m) => {
+  view = new m.View();
+  attract = new Attract(view);
+  ready = true;
+  placeView(shell.screen);
+});
 const engine = new Engine();
 const controls = new Controls(
   () => shell.screen === "game",
@@ -159,7 +169,9 @@ function savedBest(stage: Stage): number | null {
 
 // ------------------------------------------------------------------ shell hooks
 
-function onScreen(screen: Screen): void {
+/** Puts the 3D view's canvas where this screen shows it (when the view has loaded). */
+function placeView(screen: Screen): void {
+  if (!ready) return;
   if (screen === "home") {
     const home = $("screen-home");
     const kitCanvas = document.getElementById("attract");
@@ -173,6 +185,12 @@ function onScreen(screen: Screen): void {
     view.mount($("stage"), $("stage").firstChild as Element | null);
     view.snap();
     view.rest();
+  }
+}
+
+function onScreen(screen: Screen): void {
+  placeView(screen);
+  if (screen === "game") {
     // The lobby's start button keeps the focus as its screen goes: give the keys to the game.
     const active = document.activeElement;
     if (active instanceof HTMLElement && !$("screen-game").contains(active)) active.blur();
@@ -219,7 +237,7 @@ function setRace(snap: RaceSnapshot | null): void {
   if (before?.run !== snap.run) {
     app.ghostClock.clear();
     app.flash = null;
-    view.snap();
+    if (ready) view.snap();
   }
 }
 
@@ -320,7 +338,7 @@ function onEvents(c: Car): void {
       sfx.checkpoint();
       const n = stage ? stage.checkpoints.length - 1 : 0;
       flash(`Checkpoint ${e.i}${n ? ` of ${n}` : ""}`, formatTime(c.tick), 1400, "cp");
-      if (stage)
+      if (stage && ready)
         view.particles.confetti(
           stage.checkpoints[e.i].x,
           stage.checkpoints[e.i].ground + 160,
@@ -375,15 +393,16 @@ function frame(now: number): void {
   const dt = app.lastFrame ? Math.min(0.25, (now - app.lastFrame) / 1000) : 0;
   app.lastFrame = now;
   if (shell.screen === "home") {
-    attract.frame(now);
+    if (ready) attract.frame(now);
     return;
   }
   if (shell.screen !== "game") {
-    view.rest();
+    if (ready) view.rest();
     return;
   }
   step();
   hud();
+  if (!ready) return;
   // Under the match's results the stage stops drawing once they've covered it.
   const covered = !$("results").hidden;
   app.coveredAt = covered ? app.coveredAt || now : 0;
@@ -411,7 +430,7 @@ function ghostView(id: string, r: ClientRace, dt: number): CarView | null {
 function draw(now: number, dt: number): void {
   const s = shell.state;
   const r = currentRace(s) ?? app.race;
-  if (!s || !r) return;
+  if (!s || !r || !ready) return;
   view.setStage(r.stage);
   const cars: DrawCar[] = [];
   let focus: CarView | null = null;
@@ -766,17 +785,25 @@ function setChat(open: boolean): void {
 }
 setChat(window.innerWidth >= 900);
 chatToggle.addEventListener("click", () => setChat(!$("chat-dock").classList.contains("open")));
-addEventListener("resize", () => view.resize());
+addEventListener("resize", () => ready && view.resize());
 
 shell.start();
 
 // A dev aid: the race on this screen, from the console; a way to hold keys from a script
 // (`__bs.hold(["ArrowRight"])`); and the frame time.
 (globalThis as { __bs?: unknown }).__bs = {
-  attract,
+  get attract() {
+    return attract;
+  },
   app,
   shell,
-  view,
+  get view() {
+    return view;
+  },
+  /** Whether the 3D view has loaded. */
+  get ready() {
+    return ready;
+  },
   moverPose,
   hold(codes: string[]) {
     let b = 0;

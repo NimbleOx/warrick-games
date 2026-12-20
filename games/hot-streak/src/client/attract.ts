@@ -2,6 +2,8 @@ import { drawDie } from "./dice";
 
 const W = 384;
 const H = 216;
+/** The canvas has this many pixels to each unit drawn, so the dice are smooth at any screen size. */
+const SCALE = 4;
 const FLOOR = H - 26;
 
 interface Die {
@@ -22,8 +24,8 @@ interface Spark {
 
 /**
  * Behind the home card: six dice slide across a charcoal table in a row, land, and the ones
- * that score glow while embers rise off them. Drawn small and scaled up pixelated. It's only
- * decoration, so it runs on the frames the page gets.
+ * that score glow while embers rise off them. It's only decoration, so it runs on the frames
+ * the page gets.
  */
 export class Attract {
   private ctx: CanvasRenderingContext2D;
@@ -33,9 +35,10 @@ export class Attract {
   private last = 0;
 
   constructor(canvas: HTMLCanvasElement) {
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
     this.ctx = canvas.getContext("2d")!;
+    this.ctx.scale(SCALE, SCALE);
   }
 
   frame(now: number): void {
@@ -97,13 +100,15 @@ export class Attract {
         });
       const fade = Math.max(0, Math.min(1, (this.throwAt - now) / 500));
       c.globalAlpha = 0.6 * fade;
-      drawDie(c, Math.round(x), Math.round(y), d.size, landed ? 0 : p * 6, face, glow);
+      drawDie(c, x, y, d.size, landed ? 0 : p * 6, face, glow);
       c.globalAlpha = 1;
     }
     for (const s of this.sparks) {
       c.fillStyle = s.life > 0.6 ? "#ffe08a" : s.life > 0.3 ? "#ff8a2a" : "#b8361a";
       c.globalAlpha = Math.min(1, s.life * 1.4) * 0.8;
-      c.fillRect(Math.round(s.x), Math.round(s.y), 2, 2);
+      c.beginPath();
+      c.arc(s.x, s.y, 1.1, 0, Math.PI * 2);
+      c.fill();
     }
     c.globalAlpha = 1;
   }

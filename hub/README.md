@@ -61,3 +61,24 @@ Each Arcade and Tabletop game has a 32×32 SVG in `public/icons/<name>.svg`. The
 | rose | `#280f15` | `#4e232c` | `#a83f59` | `#f96b8d` | `#ffc1cb` | Pill Panic, Short Suit |
 
 Neutrals: ink `#0b0d17` (pips, eyes), `#20263f`, `#3a4370`, `#8d94b8`, paper `#eef0fa` (dice, dots).
+
+### Tabletop icons
+
+A Tabletop game's icon is drawn on felt, not on a dark tile, and it's also the game's favicon (`games/<name>/public/favicon.svg` is the same file). The rules above hold, with these changes:
+
+- The tile is filled with the game's felt: its `--cloth`, or the shade of its `--accent` the kit's Tabletop theme mixes (the colour its sharing picture has). Short Suit uses its cutting mat.
+- A fine line runs just inside the tile, like the one inside a home card: `<rect x="1.75" y="1.75" width="28.5" height="28.5" rx="4.5" fill="none" stroke-width="0.75">`, in the felt mixed a quarter of the way to bone. It goes over anything clipped to the tile and under the pieces.
+- Pieces are bone `#f3e9d2` with warm ink `#2a2118`, in place of paper and ink. A piece that lies flat (a die, a card, a marble, a dot, a tile) has an edge under it: the same shape about 1 lower, in bone's edge `#b3a17a` or the piece's own **lo** tone.
+- The lead hue's **lo**, **base** and **hi** tones are used as before; its **tile** tone isn't.
+
+| Game | felt | line |
+| --- | --- | --- |
+| Dice Dominion | `#1d3f30` | `#516755` |
+| Corner Shop | `#1c3c37` | `#50655b` |
+| Box Office | `#4a2525` | `#74534c` |
+| Liar's Dice | `#24324a` | `#545d6c` |
+| Pocket Wars | `#293f26` | `#59674e` |
+| Shove Off | `#2c314a` | `#5a5c6c` |
+| Depth Charge | `#0c2a38` | `#44575d` |
+| Hot Streak | `#2a201a` | `#584d43` |
+| Short Suit | `#1d4639` | `#536d5d` |

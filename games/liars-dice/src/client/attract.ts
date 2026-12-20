@@ -2,6 +2,8 @@ import { drawDie } from "./dice";
 
 const W = 384;
 const H = 216;
+/** The canvas has this many pixels to each unit drawn, so the dice are smooth at any screen size. */
+const SCALE = 4;
 const FLOOR = H - 22;
 
 interface Die {
@@ -17,7 +19,7 @@ interface Die {
   restAt: number;
 }
 
-/** Dice tumbling onto a table behind the home screen, drawn small and scaled up pixelated. */
+/** Dice tumbling onto a table behind the home screen. */
 export class Attract {
   private ctx: CanvasRenderingContext2D;
   private dice: Die[] = [];
@@ -25,9 +27,10 @@ export class Attract {
   private nextAt = 0;
 
   constructor(canvas: HTMLCanvasElement) {
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
     this.ctx = canvas.getContext("2d")!;
+    this.ctx.scale(SCALE, SCALE);
   }
 
   frame(now: number): void {
@@ -94,7 +97,7 @@ export class Attract {
     c.fillRect(0, FLOOR, W, 2);
     for (const d of this.dice) {
       const fade = d.restAt ? Math.max(0, 1 - Math.max(0, now - d.restAt - 4500) / 1500) : 1;
-      drawDie(c, Math.round(d.x), Math.round(d.y), d.size, d.angle, d.face, 0.55 * fade);
+      drawDie(c, d.x, d.y, d.size, d.angle, d.face, 0.55 * fade);
     }
   }
 }

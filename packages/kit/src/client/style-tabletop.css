@@ -86,6 +86,11 @@ body {
   background: radial-gradient(ellipse 90% 60% at 50% 0, rgb(255 240 205 / 0.09), transparent 75%), var(--nap), var(--bg);
 }
 
+/* The home screen's demo is drawn smooth, not as pixels scaled up. */
+.attract {
+  image-rendering: auto;
+}
+
 .label {
   font-family: var(--body);
   font-size: 12px;

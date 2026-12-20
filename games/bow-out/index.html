@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bow Out</title>
+    <meta name="description" content="A wobbly archery duel for 2 to 4 friends: draw, loose, hop and duck, and be the last archer standing. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Bow Out" />
+    <meta property="og:description" content="A wobbly archery duel for 2 to 4 friends: draw, loose, hop and duck, and be the last archer standing." />
+    <meta property="og:url" content="https://warrick.games/bow-out/" />
+    <meta property="og:image" content="https://warrick.games/bow-out/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bow Out: a wobbly archery duel for 2 to 4 friends." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1b2440" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Bow Out <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <canvas id="arena" class="arena" aria-label="The arena: drag back anywhere to draw your bow, let go to loose"></canvas>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="score" id="score" aria-label="Round score"></div>
+            <aside class="chat-dock" id="chat-dock">
+              <ol class="log" data-log></ol>
+              <form class="chat-form" data-chat>
+                <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+              </form>
+            </aside>
+          </div>
+          <div class="hud-mid">
+            <div class="clock-chip" id="clock-chip">
+              <span class="round-no" id="hud-round"></span>
+              <span class="clock" id="hud-clock"></span>
+            </div>
+          </div>
+          <ol class="feed" id="feed" aria-label="What happened"></ol>
+        </div>
+
+        <div class="banner" id="banner" hidden>
+          <div class="banner-big" id="banner-big"></div>
+          <div class="banner-small" id="banner-small"></div>
+        </div>
+
+        <div class="notice" id="notice" hidden></div>
+
+        <div class="held" id="held" hidden>
+          <span class="held-icon" id="held-icon"></span>
+          <span class="held-text"><b id="held-name"></b><span id="held-blurb"></span></span>
+        </div>
+
+        <p class="keys-hint" id="keys-hint">
+          Drag back anywhere to draw, let go to loose · <kbd>W</kbd> <kbd>↑</kbd> <kbd>Space</kbd> hop · <kbd>S</kbd> <kbd>↓</kbd> duck · <kbd>Esc</kbd> let down
+        </p>
+
+        <div class="dodges" id="dodges" hidden>
+          <button class="dodge" id="btn-hop" data-dodge="hop" aria-label="Hop (W)">
+            <span class="dodge-fill"></span><span class="dodge-icon" aria-hidden="true">⤒</span><span class="dodge-label">Hop</span>
+          </button>
+          <button class="dodge" id="btn-duck" data-dodge="duck" aria-label="Duck (S)">
+            <span class="dodge-fill"></span><span class="dodge-icon" aria-hidden="true">⤓</span><span class="dodge-label">Duck</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- After each match -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <div class="table-wrap">
+            <table class="standings-table">
+              <thead>
+                <tr><th>Archer</th><th title="Rounds won">Rounds</th><th>Shots</th><th>Hits</th><th title="Head shots">Heads</th><th>Outs</th><th title="Damage dealt">Damage</th><th>Crates</th></tr>
+              </thead>
+              <tbody id="results-rows"></tbody>
+            </table>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

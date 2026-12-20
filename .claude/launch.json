@@ -126,6 +126,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/bow-out", "--", "--port", "5193", "--strictPort"],
       "port": 5193
+    },
+    {
+      "name": "dead-heat",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/dead-heat", "--", "--port", "5194", "--strictPort"],
+      "port": 5194
     }
   ]
 }

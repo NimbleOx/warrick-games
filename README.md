@@ -30,7 +30,7 @@ One repo, one Cloudflare Worker per game. Each game is deployed on its own and s
 | Dead Heat | `/dead-heat/` | `games/dead-heat` | live | 5194 |
 | Leg Up | `/leg-up/` | `games/leg-up` | in development | 5202 |
 | Tee Off | `/tee-off/` | `games/tee-off` | live | 5203 |
-| Tail Spin | `/tail-spin/` | `games/tail-spin` | not deployed yet | 5197 |
+| Tail Spin | `/tail-spin/` | `games/tail-spin` | live | 5197 |
 
 The dev ports are the ones in `.claude/launch.json`, so every game can run at the same time.
 

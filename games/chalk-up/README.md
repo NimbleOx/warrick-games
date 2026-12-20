@@ -4,7 +4,7 @@ A multiplayer, browser-based game of 8-ball pool, seen from above. Two sides: on
 
 It runs entirely on Cloudflare: a Worker serves the client and the API, and each game is one Durable Object.
 
-**Status: not deployed yet.** It will be served at https://warrick.games/chalk-up/.
+**Status: live** at https://warrick.games/chalk-up/.
 
 ## Playing
 
@@ -24,12 +24,12 @@ It runs entirely on Cloudflare: a Worker serves the client and the API, and each
 From the repo root, after `npm install` there:
 
 ```bash
-npm run dev -w games/chalk-up -- --port 5193  # http://localhost:5193/chalk-up/, with the Worker and Durable Object in workerd
+npm run dev -w games/chalk-up -- --port 5200  # http://localhost:5200/chalk-up/, with the Worker and Durable Object in workerd
 npm test -w games/chalk-up                    # the physics, the rules, the CPU, the game flow and the real room (Node)
 npm run typecheck -w games/chalk-up
 ```
 
-To play several players in one browser, give each tab its own name with `?as=`: `http://localhost:5193/chalk-up/?as=ann`. `?practice` opens a table with no room, for trying the controls. In the console, `__cu.shoot(angle, power, spinX, spinY)` takes the shot, `__cu.place(x, y)` holds the cue ball there (with ball in hand), `__cu.angleTo(ballId)` is the angle from the cue ball to a ball, and `__cu.state` is the room's state.
+To play several players in one browser, give each tab its own name with `?as=`: `http://localhost:5200/chalk-up/?as=ann`. `?practice` opens a table with no room, for trying the controls. In the console, `__cu.shoot(angle, power, spinX, spinY)` takes the shot, `__cu.place(x, y)` holds the cue ball there (with ball in hand), `__cu.angleTo(ballId)` is the angle from the cue ball to a ball, and `__cu.state` is the room's state.
 
 **Determinism.** The room and every browser must run a shot the same, bit for bit (see `CLAUDE.md`). `test/sim.test.ts` checks the sim's source for maths that isn't exact everywhere, and pins a rack, two breaks and a chain of shots by hash. If you change the physics or its tuning on purpose, those hashes change too.
 

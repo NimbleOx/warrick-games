@@ -1,7 +1,7 @@
 import type { CpuLevel } from "@warrick/kit/shared/protocol";
 import { describe, expect, it, vi } from "vitest";
 import { drive, newPilot, SKILLS, type Pilot } from "../src/shared/ai";
-import { COURSES, inPowder } from "../src/shared/courses";
+import { COURSES, inPowder, sampleAt } from "../src/shared/courses";
 import {
   EV_LAND,
   EV_TAKEOFF,
@@ -164,6 +164,22 @@ describe("the CPU riders", () => {
       ride(w, newPilot(level, 5), 300);
       expect(inPowder(w.course, s.d), level).toBe(false);
       expect(forwardSpeed(s), level).toBeGreaterThan(300);
+    }
+  });
+
+  it("slide off the end of a log they're pressed against, level with it, with their line through the log", () => {
+    const log = BLOCKED.obstacles.filter((o) => o.kind === "log");
+    const way = sampleAt(BLOCKED, BLOCKED.way, log[0].along);
+    // The end of the log furthest from the way through, the sled touching it on the outside, its nose across the run at the log.
+    const left = way > (log[0].d + log[log.length - 1].d) / 2;
+    const end = left ? log[0] : log[log.length - 1];
+    const side = left ? -1 : 1;
+    for (const level of LEVELS) {
+      const w = started([0], BLOCKED);
+      const s = place(w, 0, end.along + 2, end.d + side * (end.r + TUNE.radius), 0, -side * 1.37);
+      ride(w, steady(level, 6), 240);
+      expect(s.along, level).toBeGreaterThan(end.along + 300);
+      expect(s.falls, level).toBe(0);
     }
   });
 

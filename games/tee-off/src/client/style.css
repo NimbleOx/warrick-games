@@ -1,0 +1,914 @@
+@import "@warrick/kit/style-studio.css";
+
+/* Tee Off: the Studio look. Deep clubhouse greens with a bright coral flag for an accent and a
+   warm cream for text; the hole drawn on a 2D canvas, the HUD in slim bars around it. */
+
+:root {
+  --accent: #ff7a5c;
+  --accent-edge: #e0563a;
+  --accent-ink: #2a0b04;
+  --accent-hi: #ff9a80;
+  --accent-hi-edge: #ff7a5c;
+  --accent-2: #ffd166;
+  --logo: #ffd166;
+  --logo-shade: #ff7a5c;
+  --logo-deep: #6b2416;
+  --code-shade: #e0563a;
+  --bg: #0d2219;
+  --panel: #133026;
+  --panel-2: #1a3c30;
+  --line: #24493b;
+  --line-2: #33604e;
+  --field: #0f271d;
+  --btn-hover: #1f4637;
+  --card: rgb(12 32 24 / 0.8);
+  --scrim: rgb(5 16 11 / 0.7);
+  --text: #f4f0e2;
+  --muted: #a3b8ab;
+  --placeholder: #6d8a7b;
+  --tag: #1f4335;
+  --tag-you: #2f5a24;
+  --tag-host: #5a4314;
+  /* The HUD's own colours. */
+  --hud: rgb(9 28 20 / 0.78);
+  --hud-line: rgb(244 240 226 / 0.12);
+  --good: #7ee08a;
+  --warn: #ffd166;
+  --bad: #ff8a75;
+  --cell-pen: #8e2a1e;
+  --gold: #ffd166;
+}
+
+/* The home screen's backdrop: a hole playing itself, drawn by the same renderer. */
+.screen-home .home-card,
+.screen-home .hub-link {
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------ the game screen */
+
+.screen-game {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.screen-game[hidden] {
+  display: none;
+}
+
+.game-topbar {
+  flex: none;
+}
+
+.game-topbar .brand {
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--accent-2);
+}
+
+/* The stage: the hole's facts on top, the board beside the hole, your line below. Nothing but
+   the countdown, the away notice and the first-time hint sits over the hole. */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-areas:
+    "top top"
+    "board pitch"
+    "status status";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 40%, #16392c 0%, #0d2219 70%);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage.off .hud-top,
+.stage.off .board,
+.stage.off .status {
+  visibility: hidden;
+}
+
+.pitch {
+  grid-area: pitch;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+}
+
+canvas.green {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+
+.pitch.can-putt canvas.green {
+  cursor: crosshair;
+}
+
+/* ------------------------------------------------------------ HUD: the top bar */
+
+.hud-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: var(--hud);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.hole-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hole-no {
+  font-weight: 800;
+  color: var(--accent-2);
+}
+
+.hole-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.hole-par {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgb(244 240 226 / 0.12);
+  font-weight: 800;
+}
+
+.strokes-chip {
+  margin-left: auto;
+}
+
+.label-sm {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.strokes-chip b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strokes-chip.low b {
+  color: var(--warn);
+}
+
+.clock-chip .clock {
+  min-width: 3.2em;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-chip .clock.low {
+  color: var(--bad);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ------------------------------------------------------------ HUD: the board */
+
+.board {
+  grid-area: board;
+  width: 196px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+  align-self: start;
+  max-height: 100%;
+}
+
+.golfer {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid var(--hud-line);
+  border-radius: 10px;
+  background: var(--hud);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.golfer.me {
+  border-color: rgb(255 209 102 / 0.55);
+}
+
+.golfer .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+
+.gname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gstrokes {
+  min-width: 1.4em;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpar {
+  min-width: 2.2em;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gtag {
+  grid-column: 2 / -1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.golfer.is-holed .gtag {
+  color: var(--good);
+}
+
+.golfer.is-out .gtag,
+.golfer.is-away .gtag {
+  color: var(--bad);
+}
+
+.golfer.is-away {
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------ HUD: your line */
+
+.status {
+  grid-area: status;
+  justify-self: center;
+  max-width: 100%;
+  min-height: 1.4em;
+  padding: 6px 16px;
+  border: 1px solid var(--hud-line);
+  border-radius: 999px;
+  background: var(--hud);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  border-radius: 16px;
+}
+
+.status:empty {
+  visibility: hidden;
+}
+
+.status[data-kind="go"] {
+  color: var(--good);
+}
+
+.status[data-kind="good"] {
+  color: var(--gold);
+}
+
+.status[data-kind="warn"] {
+  color: var(--warn);
+}
+
+.status[data-kind="bad"] {
+  color: var(--bad);
+}
+
+.status[data-kind="wait"],
+.status[data-kind="info"] {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------ over the hole */
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  max-width: calc(100% - 24px);
+  padding: 14px 28px 16px;
+  border-radius: 22px;
+  background: rgb(9 28 20 / 0.7);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+
+.banner-small {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.banner-big {
+  font-family: var(--display);
+  font-size: clamp(44px, 12vmin, 96px);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.banner[data-kind="go"] .banner-big {
+  color: var(--accent);
+}
+
+.banner-sub {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.banner-sub:empty,
+.banner-small:empty {
+  display: none;
+}
+
+.away {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgb(80 24 16 / 0.85);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ chat */
+
+.chat-dock {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 4;
+  width: 270px;
+  max-width: calc(100% - 16px);
+  max-height: min(240px, 40%);
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(9 28 20 / 0.86);
+  color: var(--text);
+}
+
+.chat-dock.open {
+  display: flex;
+}
+
+#chat-toggle.has-new::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 1px;
+}
+
+.chat-dock .log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  font-size: 13px;
+}
+
+.chat-dock input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------ the scorecard */
+
+.card-modal {
+  width: min(760px, calc(100vw - 24px));
+  text-align: center;
+}
+
+.card-title {
+  font-family: var(--display);
+  font-size: 22px !important;
+  font-weight: 800;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--accent-2);
+  margin: 0 0 12px !important;
+}
+
+.card-wrap {
+  overflow-x: auto;
+  margin: 0 auto 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: #f6f1df;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* The card itself: cream paper, dark ink. */
+table.card {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #1d2a22;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+table.card th,
+table.card td {
+  padding: 6px 5px;
+  text-align: center;
+  border-bottom: 1px solid #d9cfb3;
+  white-space: nowrap;
+}
+
+table.card thead th,
+table.card thead td {
+  background: #1f5a42;
+  color: #f6f1df;
+  font-weight: 800;
+  border-bottom-color: #164532;
+}
+
+table.card .par-row th,
+table.card .par-row td {
+  background: #e7dcbc;
+  color: #3e4a40;
+  font-weight: 700;
+}
+
+table.card .c-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 120px;
+  max-width: 160px;
+  padding-left: 10px;
+  text-align: left;
+  background: #f6f1df;
+  border-right: 1px solid #d9cfb3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+table.card thead .c-name {
+  background: #1f5a42;
+}
+
+table.card .par-row .c-name {
+  background: #e7dcbc;
+}
+
+table.card tbody .c-name {
+  font-weight: 700;
+}
+
+table.card .c-name .place {
+  display: inline-block;
+  min-width: 1.4em;
+  color: #6b6a55;
+  font-weight: 800;
+}
+
+table.card .c-name .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
+  vertical-align: 0;
+}
+
+table.card .c-name small {
+  margin-left: 6px;
+  color: #6b6a55;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+table.card tr.me .c-name,
+table.card tr.me td {
+  background: #fde9b6;
+}
+
+table.card tr.first .place {
+  color: #b06a00;
+}
+
+table.card tbody td.cur {
+  background: #fbe2d3;
+}
+
+table.card tbody tr.me td.cur {
+  background: #fdd9a8;
+}
+
+table.card thead .cur {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+table.card .c-tot {
+  font-weight: 800;
+  border-left: 1px solid #d9cfb3;
+}
+
+table.card .c-par {
+  font-weight: 800;
+  min-width: 2.4em;
+}
+
+table.card .c-wins {
+  border-left: 1px solid #d9cfb3;
+}
+
+/* A score against par, as a card marks it: circled under, boxed over, red for a penalty. */
+.sc {
+  min-width: 1.9em;
+  cursor: pointer;
+}
+
+.sc span {
+  display: inline-block;
+  min-width: 1.6em;
+  line-height: 1.6em;
+  box-sizing: border-box;
+}
+
+.sc.empty {
+  color: #b5ab90;
+  cursor: default;
+}
+
+.sc.birdie span {
+  border: 2px solid #1f7a4a;
+  border-radius: 50%;
+}
+
+.sc.eagle span {
+  border: 2px solid #1f7a4a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #f6f1df,
+    0 0 0 4px #1f7a4a;
+}
+
+.sc.ace span {
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #b07c00;
+  font-weight: 800;
+}
+
+.sc.bogey span {
+  border: 2px solid #7a5a3a;
+  border-radius: 3px;
+}
+
+.sc.double span {
+  border: 2px solid #7a5a3a;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px #f6f1df,
+    0 0 0 4px #7a5a3a;
+}
+
+.sc.pen span {
+  border-radius: 4px;
+  background: var(--cell-pen);
+  color: #fff;
+  font-weight: 800;
+}
+
+.card-note {
+  min-height: 1.4em;
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.next-bar {
+  height: 6px;
+  margin: 0 auto 6px;
+  max-width: 320px;
+  border-radius: 999px;
+  background: rgb(244 240 226 / 0.12);
+  overflow: hidden;
+}
+
+.next-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+
+/* ------------------------------------------------------------ the match's results */
+
+.results-modal {
+  width: min(780px, calc(100vw - 24px));
+}
+
+.results-title {
+  font-family: var(--display);
+  font-size: var(--fs-title) !important;
+  font-weight: 800;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  margin: 0 0 6px !important;
+}
+
+.winner-line {
+  margin-bottom: 12px;
+}
+
+.winner-line b {
+  color: var(--text);
+}
+
+.results-modal .modal-foot .spacer {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------ narrow screens: a phone held upright */
+
+@media (max-width: 760px) {
+  .stage {
+    grid-template-areas:
+      "top"
+      "board"
+      "pitch"
+      "status";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .hud-top {
+    gap: 5px;
+  }
+
+  .hud-chip {
+    padding: 4px 9px;
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .hole-chip .hole-name {
+    display: none;
+  }
+
+  .strokes-chip .label-sm {
+    display: none;
+  }
+
+  /* The board as one compact row: a pill a golfer, scrolling sideways if it must. */
+  .board {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .golfer {
+    flex: none;
+    grid-template-columns: 9px auto auto;
+    column-gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  .golfer .gname {
+    display: none;
+  }
+
+  .golfer.me .gname {
+    display: inline;
+    max-width: 4em;
+  }
+
+  .golfer.me {
+    grid-template-columns: 9px auto auto auto;
+  }
+
+  .gstrokes {
+    font-size: 13px;
+  }
+
+  .gtag {
+    display: none;
+  }
+
+  .chat-dock {
+    max-height: 34%;
+  }
+
+  .golfer.is-holed {
+    box-shadow: inset 0 0 0 1px var(--good);
+  }
+
+  .golfer.is-out {
+    box-shadow: inset 0 0 0 1px var(--bad);
+  }
+
+  .status {
+    font-size: 14px;
+    padding: 5px 12px;
+  }
+
+  .game-topbar {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .game-topbar .brand .muted {
+    display: none;
+  }
+
+  table.card {
+    font-size: 12px;
+  }
+
+  table.card th,
+  table.card td {
+    padding: 4px 2px;
+  }
+
+  table.card .c-name {
+    min-width: 0;
+    width: 72px;
+    max-width: 72px;
+    padding-left: 5px;
+  }
+
+  table.card .c-name .place {
+    min-width: 1.1em;
+  }
+
+  table.card .c-name .dot {
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+  }
+
+  .sc {
+    min-width: 0;
+  }
+
+  .sc span {
+    min-width: 1.5em;
+    line-height: 1.5em;
+  }
+
+  table.card .c-par {
+    min-width: 0;
+  }
+
+  .card-modal,
+  .results-modal {
+    width: calc(100vw - 12px);
+  }
+
+  .modal-back {
+    padding: 6px;
+  }
+
+  table.card .c-name small {
+    display: none;
+  }
+
+  .modal {
+    padding: 14px 8px;
+  }
+}
+
+/* A short landscape phone: a slimmer top bar, the board narrow at the side. */
+@media (max-height: 480px) and (min-width: 561px) {
+  .game-topbar {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .stage {
+    grid-template-areas:
+      "top top"
+      "board pitch"
+      "status status";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .board {
+    width: 120px;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .golfer {
+    grid-template-columns: 8px minmax(0, 1fr) auto auto;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+
+  .golfer .gname {
+    display: inline;
+  }
+
+  .hud-chip {
+    padding: 2px 9px;
+  }
+
+  .status {
+    padding: 3px 12px;
+    font-size: 13px;
+  }
+
+  .banner-big {
+    font-size: 48px;
+  }
+}
+
+.results-modal .modal-foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.results-modal .modal-foot .btn {
+  white-space: nowrap;
+}

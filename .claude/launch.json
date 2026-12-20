@@ -192,6 +192,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/chalk-up", "--", "--port", "5200", "--strictPort"],
       "port": 5200
+    },
+    {
+      "name": "keep-away",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/keep-away", "--", "--port", "5208", "--strictPort"],
+      "port": 5208
     }
   ]
 }

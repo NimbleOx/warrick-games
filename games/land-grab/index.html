@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Land Grab</title>
+    <meta name="description" content="Push your borders across a map of land and sea against your friends and CPU nations. No accounts — create a game and share the code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warrick Games" />
+    <meta property="og:title" content="Land Grab" />
+    <meta property="og:description" content="Push your borders across a map of land and sea against your friends and CPU nations." />
+    <meta property="og:url" content="https://warrick.games/land-grab/" />
+    <meta property="og:image" content="https://warrick.games/land-grab/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Land Grab: push your borders across a map of land and sea against your friends." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#10202b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <!-- Game -->
+    <section id="screen-game" class="screen screen-game" hidden>
+      <header class="topbar game-topbar">
+        <div class="brand">Land Grab <span class="muted" id="game-code-small"></span></div>
+        <div class="topbar-right">
+          <span class="conn" id="game-conn"></span>
+          <button class="btn btn-ghost btn-small" id="chat-toggle" aria-expanded="false">Chat</button>
+          <button id="mute" class="btn btn-ghost btn-icon" title="Sound on/off" aria-label="Toggle sound"></button>
+          <button class="btn btn-ghost btn-small" data-action="leave">Leave</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <canvas class="map" id="map" aria-label="The map"></canvas>
+
+        <div class="hud">
+          <div class="hud-left">
+            <div class="hud-chip clock-chip" id="clock-chip">
+              <span class="chip-label" id="clock-label">Time left</span>
+              <span class="clock" id="clock">0:00</span>
+            </div>
+            <div class="hud-chip me-chip" id="me-chip" hidden>
+              <div class="me-top">
+                <i class="dot" id="me-dot"></i>
+                <span class="me-name" id="me-name"></span>
+                <span class="me-share" id="me-share"></span>
+              </div>
+              <div class="me-pop">
+                <b id="me-pop">0</b><span class="me-cap" id="me-cap"></span>
+                <span class="me-growth" id="me-growth"></span>
+              </div>
+              <div class="bar"><i id="me-bar"></i></div>
+            </div>
+            <ul class="orders" id="orders" aria-label="Attacks and boats"></ul>
+            <ol class="feed" id="feed" aria-live="polite"></ol>
+          </div>
+
+          <div class="hud-mid">
+            <div class="banner" id="banner" hidden>
+              <div class="banner-big" id="banner-big"></div>
+              <div class="banner-small" id="banner-small"></div>
+            </div>
+            <div class="prompts" id="prompts"></div>
+          </div>
+
+          <div class="hud-right">
+            <button class="board-toggle" id="board-toggle" aria-expanded="true" aria-controls="board">
+              <span id="board-toggle-text">Nations</span><span class="caret" aria-hidden="true">▾</span>
+            </button>
+            <ol class="board" id="board" aria-label="Nations"></ol>
+          </div>
+        </div>
+
+        <div class="zoom" aria-label="Zoom">
+          <button class="zbtn" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+          <button class="zbtn" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+          <button class="zbtn zbtn-home" id="zoom-home" title="My land" aria-label="My land">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5 7 12.1 7 12.1s7-7.1 7-12.1c0-3.9-3.1-6.9-7-6.9zm0 9.6a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z" /></svg>
+          </button>
+        </div>
+
+        <div class="notice" id="notice" hidden></div>
+
+        <div class="dock" id="dock" hidden>
+          <div class="card" id="card">
+            <p class="card-hint" id="card-hint"></p>
+            <div class="card-body" id="card-body" hidden>
+              <div class="card-head">
+                <i class="dot" id="card-dot"></i>
+                <span class="card-name" id="card-name"></span>
+                <span class="card-tags" id="card-tags"></span>
+                <button class="card-x" id="card-close" title="Clear (Esc)" aria-label="Clear the selection">×</button>
+              </div>
+              <div class="card-stats" id="card-stats"></div>
+              <div class="card-actions" id="card-target">
+                <button class="btn btn-primary act" id="act-attack" data-do="attack">Attack · <b id="act-attack-n"></b></button>
+                <button class="btn act" id="act-boat" data-do="boat">Send boat · <b id="act-boat-n"></b></button>
+                <button class="btn btn-ghost act act-truce" id="act-truce" data-do="truce"></button>
+                <button class="btn btn-primary act" id="act-accept" data-do="accept">Accept truce</button>
+                <button class="btn act" id="act-decline" data-do="decline">Decline</button>
+              </div>
+              <div class="card-actions builds" id="card-build">
+                <button class="btn act build" id="act-city" data-do="city" title="City (C)">
+                  <svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-.58-.12h.34v.6h-.34zM-.2-.56h.36v1.04h-.36zM.2-.3h.38v.78H.2z" /></svg>
+                  <span>City</span><b id="act-city-n"></b>
+                </button>
+                <button class="btn act build" id="act-fort" data-do="fort" title="Fort (F)">
+                  <svg viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-.5.5v-1.05h.2v.19h.2v-.19h.2v.19h.2v-.19h.2V.5H.16V.14a.16.16 0 0 0-.32 0V.5z" /></svg>
+                  <span>Fort</span><b id="act-fort-n"></b>
+                </button>
+                <button class="btn act build" id="act-port" data-do="port" title="Port (P)">
+                  <svg viewBox="-1 -1 2 2" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".16" stroke-linecap="round"><circle cx="0" cy="-.46" r=".14" /><path d="M0-.32v.84M-.3-.16h.6M-.46.2a.48.48 0 0 0 .92 0" /></g></svg>
+                  <span>Port</span><b id="act-port-n"></b>
+                </button>
+              </div>
+              <ul class="why" id="card-why"></ul>
+            </div>
+          </div>
+          <div class="send">
+            <label for="send" class="send-label">Send <b id="send-pct">30%</b> <span class="send-count" id="send-count"></span></label>
+            <input type="range" id="send" min="5" max="100" step="5" value="30" aria-label="Share of your people to send" title="Keys 1 to 9 send 10% to 90%, and 0 everyone" />
+          </div>
+        </div>
+
+        <aside class="chat-dock" id="chat-dock">
+          <ol class="log" data-log></ol>
+          <form class="chat-form" data-chat>
+            <input maxlength="200" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Chat…" aria-label="Chat message" />
+          </form>
+        </aside>
+      </div>
+
+      <!-- After each match -->
+      <div class="modal-back" id="results" hidden>
+        <div class="modal results-modal" role="dialog" aria-labelledby="results-title">
+          <h2 id="results-title" class="results-title"></h2>
+          <p class="winner-line" id="results-line"></p>
+          <div class="table-wrap">
+            <table class="standings-table">
+              <thead>
+                <tr><th></th><th>Nation</th><th>Land</th><th>People</th><th>Best</th><th>Out</th></tr>
+              </thead>
+              <tbody id="results-rows"></tbody>
+            </table>
+          </div>
+          <div class="modal-foot">
+            <button class="btn btn-ghost" data-action="leave">Leave</button>
+            <button class="btn" id="results-lobby" data-action="lobby">Back to lobby</button>
+            <button class="btn btn-primary" id="results-again" data-action="start">Play again</button>
+          </div>
+          <p class="hint center" id="results-wait"></p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

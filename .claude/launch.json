@@ -168,6 +168,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "-w", "games/sweep-stakes", "--", "--port", "5196", "--strictPort"],
       "port": 5196
+    },
+    {
+      "name": "land-grab",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "games/land-grab", "--", "--port", "5195", "--strictPort"],
+      "port": 5195
     }
   ]
 }
